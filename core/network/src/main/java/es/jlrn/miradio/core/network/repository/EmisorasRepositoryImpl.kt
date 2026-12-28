@@ -2,6 +2,7 @@ package es.jlrn.miradio.core.network.repository
 
 import android.content.Context
 import com.google.gson.Gson
+import com.google.gson.annotations.SerializedName
 import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.jlrn.miradio.core.domain.model.BandaRadio
@@ -29,39 +30,45 @@ internal class EmisorasRepositoryImpl @Inject constructor(
 
     private val gson = Gson()
     private val cacheFile = File(context.filesDir, "emisoras_cache.json")
-
-    // URL opcional de tu GitHub Gist Raw para actualizar emisoras en caliente sin recompilar APK
     private val remoteCatalogUrl: String? = null
 
     private data class EmisoraJsonDto(
-        val id: String,
-        val frecuencia: String,
-        val nombre: String,
-        val streamUrl: String,
-        val genero: String = "General",
-        val banda: String = "FM",
-        val frecuenciaNumerica: Float = 90.0f
+        @SerializedName("id") val id: String?,
+        @SerializedName("frecuencia") val frecuencia: String?,
+        @SerializedName("nombre") val nombre: String?,
+        @SerializedName("streamUrl") val streamUrl: String?,
+        @SerializedName("genero") val genero: String?,
+        @SerializedName("banda") val banda: String?,
+        @SerializedName("frecuenciaNumerica") val frecuenciaNumerica: Float?
     ) {
-        fun aDominio() = Emisora(
-            id = id,
-            frecuencia = frecuencia,
-            nombre = nombre,
-            streamUrl = streamUrl,
-            genero = genero,
-            banda = if (banda.equals("AM", true)) BandaRadio.AM else BandaRadio.FM,
-            frecuenciaNumerica = frecuenciaNumerica
-        )
+        fun aDominio(): Emisora? {
+            val url = streamUrl?.trim() ?: return null
+            if (!url.startsWith("http", ignoreCase = true)) return null
+            return Emisora(
+                id = id ?: url.hashCode().toString(),
+                frecuencia = frecuencia ?: "FM",
+                nombre = nombre ?: "Emisora",
+                streamUrl = url,
+                genero = genero ?: "General",
+                banda = if (banda.equals("AM", true)) BandaRadio.AM else BandaRadio.FM,
+                frecuenciaNumerica = frecuenciaNumerica ?: 90.0f
+            )
+        }
     }
 
     private fun cargarCatalogoLocalJson(): List<Emisora> {
-        val jsonTexto = if (cacheFile.exists()) {
-            cacheFile.readText()
-        } else {
-            context.assets.open("emisoras_default.json").bufferedReader().use { it.readText() }
+        return try {
+            val jsonTexto = if (cacheFile.exists()) {
+                cacheFile.readText()
+            } else {
+                context.assets.open("emisoras_default.json").bufferedReader().use { it.readText() }
+            }
+            val tipo = object : TypeToken<List<EmisoraJsonDto>>() {}.type
+            val lista: List<EmisoraJsonDto> = gson.fromJson(jsonTexto, tipo) ?: emptyList()
+            lista.mapNotNull { it.aDominio() }
+        } catch (_: Exception) {
+            emptyList()
         }
-        val tipo = object : TypeToken<List<EmisoraJsonDto>>() {}.type
-        val lista: List<EmisoraJsonDto> = gson.fromJson(jsonTexto, tipo) ?: emptyList()
-        return lista.map { it.aDominio() }
     }
 
     private fun actualizarCatalogoEnCaliente(): List<Emisora>? {
@@ -73,9 +80,10 @@ internal class EmisorasRepositoryImpl @Inject constructor(
                 val body = resp.body?.string() ?: return null
                 val tipo = object : TypeToken<List<EmisoraJsonDto>>() {}.type
                 val lista: List<EmisoraJsonDto> = gson.fromJson(body, tipo) ?: return null
-                if (lista.isNotEmpty()) {
+                val validas = lista.mapNotNull { it.aDominio() }
+                if (validas.isNotEmpty()) {
                     cacheFile.writeText(body)
-                    lista.map { it.aDominio() }
+                    validas
                 } else null
             }
         } catch (_: Exception) {
@@ -85,7 +93,7 @@ internal class EmisorasRepositoryImpl @Inject constructor(
 
     override fun obtenerEmisoras(): Flow<List<Emisora>> = flow {
         var base = cargarCatalogoLocalJson()
-        emit(base)
+        if (base.isNotEmpty()) emit(base)
 
         actualizarCatalogoEnCaliente()?.let { actualizado ->
             base = actualizado

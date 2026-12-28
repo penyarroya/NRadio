@@ -63,7 +63,35 @@ class RadioPlayerViewModel @Inject constructor(
     private var jobBusqueda: Job? = null
     private var jobTimer: Job? = null
 
-    init { cargarCatalogo() }
+    private var ultimoIdAutorreparado: String? = null
+
+    init {
+        cargarCatalogo()
+        observarAutorreparacion()
+    }
+
+    private fun observarAutorreparacion() {
+        viewModelScope.launch {
+            estadoReproduccion.collect { st ->
+                if (st is EstadoReproduccion.Error) {
+                    val fallida = st.emisora ?: return@collect
+                    if (ultimoIdAutorreparado != fallida.id) {
+                        ultimoIdAutorreparado = fallida.id
+                        val alternativas = emisorasRepo.buscarEmisoras(fallida.nombre)
+                        val nuevaUrl = alternativas.firstOrNull {
+                            it.streamUrl != fallida.streamUrl && it.streamUrl.startsWith("http", true)
+                        }?.streamUrl
+                        if (nuevaUrl != null) {
+                            val reparada = fallida.copy(streamUrl = nuevaUrl)
+                            audioController.sintonizar(reparada)
+                        }
+                    }
+                } else if (st is EstadoReproduccion.Reproduciendo) {
+                    ultimoIdAutorreparado = null
+                }
+            }
+        }
+    }
 
     private fun cargarCatalogo() {
         viewModelScope.launch {

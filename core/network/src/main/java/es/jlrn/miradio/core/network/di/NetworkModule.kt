@@ -27,6 +27,7 @@ abstract class NetworkModule {
         @Singleton
         internal fun provideOkHttpClient(): OkHttpClient {
             return OkHttpClient.Builder()
+                .dns(DnsResiliente)
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(15, TimeUnit.SECONDS)
                 .followSslRedirects(true)

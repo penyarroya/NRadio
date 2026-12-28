@@ -64,8 +64,9 @@ internal class RadioAudioControllerImpl @Inject constructor(
             override fun onPlaybackStateChanged(playbackState: Int) = actualizarEstado(player)
             override fun onIsPlayingChanged(isPlaying: Boolean) = actualizarEstado(player)
             override fun onPlayerError(error: PlaybackException) {
+                val detalle = error.cause?.localizedMessage ?: error.localizedMessage ?: error.errorCodeName
                 _estado.value = EstadoReproduccion.Error(
-                    mensaje = if (error.cause?.message?.contains("UnknownHost", true) == true) "Sin conexión a Internet" else "Señal no disponible (" + error.errorCodeName + ")",
+                    mensaje = "Error (${error.errorCodeName}): $detalle",
                     emisora = emisoraActual
                 )
             }
@@ -85,7 +86,7 @@ internal class RadioAudioControllerImpl @Inject constructor(
 
     override fun sintonizar(emisora: Emisora) {
         if (!emisora.streamUrl.startsWith("http", ignoreCase = true)) {
-            _estado.value = EstadoReproduccion.Error("Requiere HTTPS", emisora)
+            _estado.value = EstadoReproduccion.Error("URL no válida", emisora)
             return
         }
 
@@ -129,4 +130,3 @@ internal class RadioAudioControllerImpl @Inject constructor(
         _estado.value = EstadoReproduccion.Detenido
     }
 }
-
