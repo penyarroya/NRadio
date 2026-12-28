@@ -13,8 +13,8 @@ android {
         applicationId = "es.jlrn.miradio"
         minSdk = 26
         targetSdk = 37
-        versionCode = 21
-        versionName = "3.4"
+        versionCode = 22
+        versionName = "3.5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

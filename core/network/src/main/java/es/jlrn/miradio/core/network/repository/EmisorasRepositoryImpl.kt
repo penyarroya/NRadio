@@ -108,9 +108,26 @@ internal class EmisorasRepositoryImpl @Inject constructor(
         }
 
         try {
-            val stateQuery = if (provincia == "Todas" || provincia == "Nacional") null else provincia
-            val remotas = api.obtenerEmisorasPorZona(codigoPais = codigoPais, provincia = stateQuery, limite = 45)
-                .mapNotNull { it.aDominio(codigoPais, provincia) }
+            val remotasCrudas = api.obtenerEmisorasPorZona(codigoPais = codigoPais, provincia = null, limite = 160)
+            val palabrasClave = when (provincia) {
+                "Barcelona" -> listOf("barcelona", "catalunya", "catalonia", "rac1", "flaix", "icat", "betevé", "beteve", "badalona", "sabadell", "terrassa")
+                "Cataluña" -> listOf("catalunya", "catalonia", "barcelona", "girona", "tarragona", "lleida", "rac1", "flaix", "icat", "3cat")
+                "Madrid" -> listOf("madrid", "telemadrid", "onda madrid", "esradio", "intereconomia", "gestiona", "alcala", "getafe")
+                "Valencia" -> listOf("valencia", "alicante", "castellon", "apunt", "à punt", "levante", "plaza radio")
+                "Andalucía" -> listOf("andalucia", "andalusia", "sevilla", "malaga", "granada", "cordoba", "cadiz", "canal sur", "flamenco", "radiolé")
+                "Galicia" -> listOf("galicia", "galega", "coruña", "coruna", "vigo", "santiago", "lugo", "ourense", "pontevedra")
+                "País Vasco" -> listOf("vasco", "euskadi", "basque", "bilbao", "donostia", "san sebastian", "vitoria", "eitb", "gaztea")
+                else -> emptyList()
+            }
+
+            val remotas = remotasCrudas.mapNotNull { it.aDominio(codigoPais, provincia) }.filter { em ->
+                if (provincia == "Todas" || provincia == "Nacional" || palabrasClave.isEmpty()) true
+                else {
+                    val texto = "${em.nombre} ${em.provincia} ${em.genero}".lowercase()
+                    palabrasClave.any { kw -> texto.contains(kw) }
+                }
+            }
+
             if (remotas.isNotEmpty()) {
                 val existentes = base.map { it.nombre.lowercase() }.toSet()
                 val nuevas = remotas.filter { it.nombre.lowercase() !in existentes }

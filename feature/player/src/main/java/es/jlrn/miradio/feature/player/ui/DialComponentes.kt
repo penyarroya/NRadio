@@ -1,10 +1,8 @@
 package es.jlrn.miradio.feature.player.ui
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -22,10 +20,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import es.jlrn.miradio.core.domain.model.BandaRadio
-import es.jlrn.miradio.core.domain.model.Emisora
 import java.util.Locale
 
 @Composable
@@ -51,7 +47,7 @@ internal fun PanelDialAnalogico(
         colors = CardDefaults.cardColors(containerColor = Color(0xFF141820)),
         shape = RoundedCornerShape(18.dp)
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(12.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -84,22 +80,44 @@ internal fun PanelDialAnalogico(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(6.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.Bottom
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                val textoFreq = if (banda == BandaRadio.FM) String.format(Locale.US, "%.1f", frecuencia) else String.format(Locale.US, "%.0f", frecuencia)
-                Text(text = textoFreq, style = MaterialTheme.typography.displaySmall, fontWeight = FontWeight.Black, color = colorAcento)
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(text = if (banda == BandaRadio.FM) "MHz" else "kHz", style = MaterialTheme.typography.titleMedium, color = Color.LightGray, modifier = Modifier.padding(bottom = 6.dp))
+                FilledTonalButton(
+                    onClick = onScanAtras,
+                    enabled = !escaneando,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    modifier = Modifier.height(36.dp)
+                ) {
+                    Text("◀ SCAN", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                }
+
+                Row(verticalAlignment = Alignment.Bottom) {
+                    val textoFreq = if (banda == BandaRadio.FM) String.format(Locale.US, "%.1f", frecuencia) else String.format(Locale.US, "%.0f", frecuencia)
+                    Text(text = textoFreq, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Black, color = colorAcento)
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(text = if (banda == BandaRadio.FM) "MHz" else "kHz", style = MaterialTheme.typography.labelLarge, color = Color.LightGray, modifier = Modifier.padding(bottom = 4.dp))
+                }
+
+                FilledTonalButton(
+                    onClick = onScanAdelante,
+                    enabled = !escaneando,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    modifier = Modifier.height(36.dp)
+                ) {
+                    Text(if (escaneando) "BUSCANDO..." else "SCAN ▶", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                }
             }
+
             Spacer(modifier = Modifier.height(8.dp))
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(54.dp)
+                    .height(46.dp)
                     .clip(RoundedCornerShape(10.dp))
                     .background(Brush.verticalGradient(listOf(Color(0xFF0B0E14), Color(0xFF1C222D))))
                     .border(1.dp, Color(0xFF2C3545), RoundedCornerShape(10.dp))
@@ -136,56 +154,11 @@ internal fun PanelDialAnalogico(
                     drawLine(color = Color(0xFFFF3D00), start = Offset(agujaX, 4f), end = Offset(agujaX, size.height - 4f), strokeWidth = 5f, cap = StrokeCap.Round)
                 }
             }
+
             Spacer(modifier = Modifier.height(4.dp))
             Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 val marcas = if (banda == BandaRadio.FM) listOf("88", "92", "96", "100", "104", "108") else listOf("540", "750", "1000", "1250", "1500", "1700")
                 marcas.forEach { m -> Text(m, style = MaterialTheme.typography.labelSmall, color = Color(0xFF90A4AE)) }
-            }
-        }
-    }
-}
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-internal fun FilaPresintonias(
-    presintonias: Map<Int, Emisora>,
-    emisoraActivaId: String?,
-    onPulsarSlot: (Int) -> Unit,
-    onMantenerSlot: (Int) -> Unit
-) {
-    val haptic = LocalHapticFeedback.current
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        for (slot in 1..6) {
-            val guardada = presintonias[slot]
-            val activa = guardada != null && guardada.id == emisoraActivaId
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .height(34.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(if (activa) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-                    .border(1.dp, if (guardada != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(8.dp))
-                    .combinedClickable(
-                        onClick = { onPulsarSlot(slot) },
-                        onLongClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onMantenerSlot(slot)
-                        }
-                    )
-                    .padding(horizontal = 4.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = if (guardada != null) "P$slot · ${guardada.frecuencia.substringBefore(" ")}" else "P$slot",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = if (activa) MaterialTheme.colorScheme.onPrimary else if (guardada != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
     }
