@@ -20,7 +20,7 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
-import es.jlrn.miradio.core.audio.equalizer.AudioEqualizerManager
+import es.jlrn.miradio.core.audio.dsp.EcualizadorHardware
 import es.jlrn.miradio.core.audio.security.CallerSecurityValidator
 import es.jlrn.miradio.core.domain.model.BandaRadio
 import es.jlrn.miradio.core.domain.model.Emisora
@@ -39,7 +39,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class RadioPlaybackService : MediaLibraryService() {
 
-    @Inject lateinit var equalizerManager: AudioEqualizerManager
+    @Inject internal lateinit var equalizerManager: EcualizadorHardware
     @Inject lateinit var emisorasRepo: EmisorasRepository
     @Inject lateinit var favoritosRepo: FavoritosRepository
 
@@ -105,7 +105,12 @@ class RadioPlaybackService : MediaLibraryService() {
                 return super.onConnect(session, controller)
             }
 
-            override fun onGetLibraryRoot(session: MediaSession, browser: MediaSession.ControllerInfo, params: LibraryParams?): ListenableFuture<LibraryResult<MediaItem>> {
+            @OptIn(UnstableApi::class)
+            override fun onGetLibraryRoot(
+                session: MediaLibraryService.MediaLibrarySession,
+                browser: MediaSession.ControllerInfo,
+                params: MediaLibraryService.LibraryParams?
+            ): ListenableFuture<LibraryResult<MediaItem>> {
                 val rootItem = MediaItem.Builder()
                     .setMediaId("root")
                     .setMediaMetadata(
@@ -119,7 +124,15 @@ class RadioPlaybackService : MediaLibraryService() {
                 return Futures.immediateFuture(LibraryResult.ofItem(rootItem, params))
             }
 
-            override fun onGetChildren(session: MediaSession, browser: MediaSession.ControllerInfo, parentId: String, page: Int, pageSize: Int, params: LibraryParams?): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = serviceScope.future {
+            @OptIn(UnstableApi::class)
+            override fun onGetChildren(
+                session: MediaLibraryService.MediaLibrarySession,
+                browser: MediaSession.ControllerInfo,
+                parentId: String,
+                page: Int,
+                pageSize: Int,
+                params: MediaLibraryService.LibraryParams?
+            ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = serviceScope.future {
                 val items = when (parentId) {
                     "root" -> listOf(
                         crearCarpeta("cat_presintonias", "Presintonías (1-6)"),

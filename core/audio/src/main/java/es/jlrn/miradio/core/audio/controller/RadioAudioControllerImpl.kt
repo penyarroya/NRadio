@@ -11,10 +11,12 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import dagger.hilt.android.qualifiers.ApplicationContext
+import es.jlrn.miradio.core.audio.dsp.EcualizadorHardware
 import es.jlrn.miradio.core.audio.service.RadioPlaybackService
 import es.jlrn.miradio.core.domain.audio.RadioAudioController
 import es.jlrn.miradio.core.domain.model.Emisora
 import es.jlrn.miradio.core.domain.model.EstadoReproduccion
+import es.jlrn.miradio.core.domain.model.PerfilEcualizador
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,11 +25,15 @@ import javax.inject.Singleton
 
 @Singleton
 internal class RadioAudioControllerImpl @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
+    private val ecualizador: EcualizadorHardware
 ) : RadioAudioController {
 
     private val _estado = MutableStateFlow<EstadoReproduccion>(EstadoReproduccion.Detenido)
     override val estado: StateFlow<EstadoReproduccion> = _estado.asStateFlow()
+
+    private val _perfilEcualizador = MutableStateFlow(PerfilEcualizador.PLANA)
+    override val perfilEcualizador: StateFlow<PerfilEcualizador> = _perfilEcualizador.asStateFlow()
 
     private var mediaController: MediaController? = null
     private var emisoraActual: Emisora? = null
@@ -117,6 +123,11 @@ internal class RadioAudioControllerImpl @Inject constructor(
             accionPendiente = ejecutar
             conectarServicio()
         }
+    }
+
+    override fun aplicarPerfilEcualizador(perfil: PerfilEcualizador) {
+        _perfilEcualizador.value = perfil
+        ecualizador.aplicarPerfil(perfil)
     }
 
     override fun alternarPlayPause() {
