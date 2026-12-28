@@ -46,7 +46,9 @@ internal class EmisorasRepositoryImpl @Inject constructor(
                             streamUrl = url,
                             genero = obj.optString("genero", "General"),
                             banda = if (bandaStr.equals("AM", true)) BandaRadio.AM else BandaRadio.FM,
-                            frecuenciaNumerica = obj.optDouble("frecuenciaNumerica", 90.0).toFloat()
+                            frecuenciaNumerica = obj.optDouble("frecuenciaNumerica", 90.0).toFloat(),
+                            pais = obj.optString("pais", "España"),
+                            provincia = obj.optString("provincia", "Nacional")
                         )
                     )
                 }
@@ -81,23 +83,44 @@ internal class EmisorasRepositoryImpl @Inject constructor(
         }
     }
 
-    override fun obtenerEmisoras(): Flow<List<Emisora>> = flow {
-        var base = cargarCatalogoLocalJson()
+    override fun obtenerEmisoras(codigoPais: String, provincia: String): Flow<List<Emisora>> = flow {
+        val esEspana = codigoPais.equals("ES", ignoreCase = true)
+        var base = if (esEspana) {
+            val todasEs = cargarCatalogoLocalJson()
+            when (provincia) {
+                "Todas" -> todasEs
+                "Nacional" -> todasEs.filter { it.provincia.equals("Nacional", true) }
+                else -> todasEs.filter { it.provincia.equals(provincia, true) || it.provincia.equals("Nacional", true) }
+            }
+        } else emptyList()
+
         if (base.isNotEmpty()) emit(base)
 
-        actualizarCatalogoEnCaliente()?.let { actualizado ->
-            base = actualizado
-            emit(base)
+        if (esEspana) {
+            actualizarCatalogoEnCaliente()?.let { actualizado ->
+                base = when (provincia) {
+                    "Todas" -> actualizado
+                    "Nacional" -> actualizado.filter { it.provincia.equals("Nacional", true) }
+                    else -> actualizado.filter { it.provincia.equals(provincia, true) || it.provincia.equals("Nacional", true) }
+                }
+                emit(base)
+            }
         }
 
         try {
-            val remotas = api.obtenerEmisorasEspana(limite = 45).mapNotNull { it.aDominio() }
+            val stateQuery = if (provincia == "Todas" || provincia == "Nacional") null else provincia
+            val remotas = api.obtenerEmisorasPorZona(codigoPais = codigoPais, provincia = stateQuery, limite = 45)
+                .mapNotNull { it.aDominio(codigoPais, provincia) }
             if (remotas.isNotEmpty()) {
                 val existentes = base.map { it.nombre.lowercase() }.toSet()
                 val nuevas = remotas.filter { it.nombre.lowercase() !in existentes }
                 emit(base + nuevas)
+            } else if (base.isEmpty()) {
+                emit(emptyList())
             }
-        } catch (_: Exception) { }
+        } catch (_: Exception) {
+            if (base.isEmpty()) emit(emptyList())
+        }
     }.flowOn(Dispatchers.IO)
 
     override suspend fun buscarEmisoras(consulta: String): List<Emisora> = withContext(Dispatchers.IO) {
@@ -107,17 +130,18 @@ internal class EmisorasRepositoryImpl @Inject constructor(
         val locales = base.filter {
             it.nombre.contains(q, ignoreCase = true) ||
                 it.frecuencia.contains(q, ignoreCase = true) ||
+                it.provincia.contains(q, ignoreCase = true) ||
                 it.genero.contains(q, ignoreCase = true)
         }
         try {
-            val remotas = api.buscarEmisoras(nombre = q, limite = 50).mapNotNull { it.aDominio() }
+            val remotas = api.buscarEmisoras(nombre = q, limite = 40).mapNotNull { it.aDominio("ES", "Todas") }
             (locales + remotas).distinctBy { it.streamUrl }
         } catch (_: Exception) {
             locales
         }
     }
 
-    private fun RadioStationDto.aDominio(): Emisora? {
+    private fun RadioStationDto.aDominio(codigoPais: String, provFiltro: String): Emisora? {
         val url = urlResuelta?.trim() ?: return null
         if (activa != 1 || !url.startsWith("http", ignoreCase = true)) return null
         val regexFm = Regex("""(\d{2,3}[.,]\d)\s*(FM|MHz)?""", RegexOption.IGNORE_CASE)
@@ -125,6 +149,7 @@ internal class EmisorasRepositoryImpl @Inject constructor(
         val numFreq = match?.groupValues?.get(1)?.replace(',', '.')?.toFloatOrNull()
         val freq = numFreq?.let { "$it MHz" } ?: "DIGITAL"
         val cat = tags?.split(",")?.firstOrNull()?.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() } ?: "General"
+        val provFinal = estado?.takeIf { it.isNotBlank() } ?: if (provFiltro != "Todas") provFiltro else "Nacional"
         return Emisora(
             id = id,
             frecuencia = freq,
@@ -132,7 +157,9 @@ internal class EmisorasRepositoryImpl @Inject constructor(
             streamUrl = url,
             genero = cat,
             banda = BandaRadio.FM,
-            frecuenciaNumerica = numFreq ?: 98.0f
+            frecuenciaNumerica = numFreq ?: 98.0f,
+            pais = codigoPais,
+            provincia = provFinal
         )
     }
 }

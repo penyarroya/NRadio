@@ -13,5 +13,7 @@ data class Emisora(
     val genero: String = "General",
     val banda: BandaRadio = BandaRadio.FM,
     val frecuenciaNumerica: Float = 90.0f,
+    val pais: String = "España",
+    val provincia: String = "Nacional",
     val esFavorita: Boolean = false
 )

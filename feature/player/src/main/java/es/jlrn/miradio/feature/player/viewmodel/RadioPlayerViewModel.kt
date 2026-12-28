@@ -34,6 +34,12 @@ class RadioPlayerViewModel @Inject constructor(
     private val _bandaSeleccionada = MutableStateFlow(BandaRadio.FM)
     val bandaSeleccionada: StateFlow<BandaRadio> = _bandaSeleccionada.asStateFlow()
 
+    private val _paisSeleccionado = MutableStateFlow("ES")
+    val paisSeleccionado: StateFlow<String> = _paisSeleccionado.asStateFlow()
+
+    private val _provinciaSeleccionada = MutableStateFlow("Todas")
+    val provinciaSeleccionada: StateFlow<String> = _provinciaSeleccionada.asStateFlow()
+
     private val _categoriaSeleccionada = MutableStateFlow("Todas")
     val categoriaSeleccionada: StateFlow<String> = _categoriaSeleccionada.asStateFlow()
 
@@ -43,8 +49,8 @@ class RadioPlayerViewModel @Inject constructor(
     private val _minutosApagado = MutableStateFlow<Int?>(null)
     val minutosApagado: StateFlow<Int?> = _minutosApagado.asStateFlow()
 
-    val presintonias: StateFlow<Map<Int, Emisora>> = favoritosRepo.observarPresintonias()
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+    private val _escaneando = MutableStateFlow(false)
+    val escaneando: StateFlow<Boolean> = _escaneando.asStateFlow()
 
     val emisorasFiltradas: StateFlow<List<Emisora>> = combine(
         _todasEmisoras,
@@ -62,14 +68,24 @@ class RadioPlayerViewModel @Inject constructor(
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    private var jobCargaZona: Job? = null
     private var jobBusqueda: Job? = null
     private var jobTimer: Job? = null
-
+    private var jobScan: Job? = null
     private var ultimoIdAutorreparado: String? = null
 
     init {
         cargarCatalogo()
         observarAutorreparacion()
+    }
+
+    private fun cargarCatalogo() {
+        jobCargaZona?.cancel()
+        jobCargaZona = viewModelScope.launch {
+            emisorasRepo.obtenerEmisoras(_paisSeleccionado.value, _provinciaSeleccionada.value).collect { lista ->
+                if (_busqueda.value.isBlank()) _todasEmisoras.value = lista
+            }
+        }
     }
 
     private fun observarAutorreparacion() {
@@ -84,8 +100,7 @@ class RadioPlayerViewModel @Inject constructor(
                             it.streamUrl != fallida.streamUrl && it.streamUrl.startsWith("http", true)
                         }?.streamUrl
                         if (nuevaUrl != null) {
-                            val reparada = fallida.copy(streamUrl = nuevaUrl)
-                            audioController.sintonizar(reparada)
+                            audioController.sintonizar(fallida.copy(streamUrl = nuevaUrl))
                         }
                     }
                 } else if (st is EstadoReproduccion.Reproduciendo) {
@@ -95,12 +110,15 @@ class RadioPlayerViewModel @Inject constructor(
         }
     }
 
-    private fun cargarCatalogo() {
-        viewModelScope.launch {
-            emisorasRepo.obtenerEmisoras().collect { lista ->
-                if (_busqueda.value.isBlank()) _todasEmisoras.value = lista
-            }
-        }
+    fun seleccionarPais(codigoPais: String) {
+        _paisSeleccionado.value = codigoPais
+        _provinciaSeleccionada.value = "Todas"
+        cargarCatalogo()
+    }
+
+    fun seleccionarProvincia(provincia: String) {
+        _provinciaSeleccionada.value = provincia
+        cargarCatalogo()
     }
 
     fun cambiarBanda(nuevaBanda: BandaRadio) {
@@ -147,19 +165,6 @@ class RadioPlayerViewModel @Inject constructor(
         viewModelScope.launch { favoritosRepo.alternarFavorito(emisora) }
     }
 
-    fun guardarEnPresintonia(slot: Int) {
-        val actual = when (val st = estadoReproduccion.value) {
-            is EstadoReproduccion.Reproduciendo -> st.emisora
-            is EstadoReproduccion.Cargando -> st.emisora
-            is EstadoReproduccion.Pausado -> st.emisora
-            is EstadoReproduccion.Error -> st.emisora
-            else -> _todasEmisoras.value.firstOrNull {
-                it.banda == _bandaSeleccionada.value && kotlin.math.abs(it.frecuenciaNumerica - _frecuenciaDial.value) < 0.2f
-            }
-        } ?: return
-        viewModelScope.launch { favoritosRepo.guardarPresintonia(slot, actual) }
-    }
-
     fun programarApagado(minutos: Int?) {
         jobTimer?.cancel()
         _minutosApagado.value = minutos
@@ -174,11 +179,6 @@ class RadioPlayerViewModel @Inject constructor(
             }
         }
     }
-
-    fun cambiarPerfilEcualizador(perfil: PerfilEcualizador) = audioController.aplicarPerfilEcualizador(perfil)
-    private val _escaneando = MutableStateFlow(false)
-    val escaneando: StateFlow<Boolean> = _escaneando.asStateFlow()
-    private var jobScan: Job? = null
 
     fun iniciarBarridoAutomatico(haciaArriba: Boolean) {
         jobScan?.cancel()
@@ -209,6 +209,8 @@ class RadioPlayerViewModel @Inject constructor(
             sintonizar(destino)
         }
     }
+
+    fun cambiarPerfilEcualizador(perfil: PerfilEcualizador) = audioController.aplicarPerfilEcualizador(perfil)
     fun alternarPlayPause() = audioController.alternarPlayPause()
     fun detener() = audioController.detener()
 }

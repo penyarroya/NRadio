@@ -1,4 +1,4 @@
-﻿package es.jlrn.miradio.core.network.api
+package es.jlrn.miradio.core.network.api
 
 import com.google.gson.annotations.SerializedName
 import retrofit2.http.GET
@@ -10,23 +10,27 @@ internal data class RadioStationDto(
     @SerializedName("url_resolved") val urlResuelta: String?,
     @SerializedName("favicon") val favicon: String?,
     @SerializedName("tags") val tags: String?,
+    @SerializedName("state") val estado: String?,
     @SerializedName("lastcheckok") val activa: Int
 )
 
 internal interface RadioBrowserApi {
-    @GET("json/stations/bycountrycodeexact/ES")
-    suspend fun obtenerEmisorasEspana(
-        @Query("limit") limite: Int = 60,
+    @GET("json/stations/search")
+    suspend fun obtenerEmisorasPorZona(
+        @Query("countrycode") codigoPais: String = "ES",
+        @Query("state") provincia: String? = null,
+        @Query("hidebroken") ocultarRotas: Boolean = true,
         @Query("order") orden: String = "clickcount",
-        @Query("reverse") inverso: Boolean = true,
-        @Query("hidebroken") ocultarRotas: Boolean = true
+        @Query("reverse") descendente: Boolean = true,
+        @Query("limit") limite: Int = 50
     ): List<RadioStationDto>
 
     @GET("json/stations/search")
     suspend fun buscarEmisoras(
         @Query("name") nombre: String,
-        @Query("countrycode") codigoPais: String = "ES",
-        @Query("limit") limite: Int = 40,
-        @Query("hidebroken") ocultarRotas: Boolean = true
+        @Query("hidebroken") ocultarRotas: Boolean = true,
+        @Query("order") orden: String = "clickcount",
+        @Query("reverse") descendente: Boolean = true,
+        @Query("limit") limite: Int = 40
     ): List<RadioStationDto>
 }

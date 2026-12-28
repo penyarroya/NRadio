@@ -6,7 +6,9 @@
         "streamUrl":  "https://streaming.rac1.cat/",
         "genero":  "Generalista",
         "banda":  "FM",
-        "frecuenciaNumerica":  87.7
+        "frecuenciaNumerica":  87.7,
+        "pais":  "España",
+        "provincia":  "Barcelona"
     },
     {
         "id":  "rne1",
@@ -15,7 +17,9 @@
         "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r1_main.m3u8",
         "genero":  "Noticias",
         "banda":  "FM",
-        "frecuenciaNumerica":  88.2
+        "frecuenciaNumerica":  88.2,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "rockfm",
@@ -24,7 +28,9 @@
         "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/rockfm.mp3",
         "genero":  "Rock",
         "banda":  "FM",
-        "frecuenciaNumerica":  89.8
+        "frecuenciaNumerica":  89.8,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "rne5",
@@ -33,7 +39,9 @@
         "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r5_main.m3u8",
         "genero":  "Noticias",
         "banda":  "FM",
-        "frecuenciaNumerica":  90.3
+        "frecuenciaNumerica":  90.3,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "catinfo",
@@ -42,7 +50,9 @@
         "streamUrl":  "https://directes-radio-int.3cat.cat/live-content/catalunya-informacio-hls/master.m3u8",
         "genero":  "Noticias",
         "banda":  "FM",
-        "frecuenciaNumerica":  92
+        "frecuenciaNumerica":  92,
+        "pais":  "España",
+        "provincia":  "Barcelona"
     },
     {
         "id":  "icat",
@@ -51,7 +61,9 @@
         "streamUrl":  "https://directes-radio-int.3cat.cat/live-content/icat-hls/master.m3u8",
         "genero":  "Música",
         "banda":  "FM",
-        "frecuenciaNumerica":  92.5
+        "frecuenciaNumerica":  92.5,
+        "pais":  "España",
+        "provincia":  "Barcelona"
     },
     {
         "id":  "rne3",
@@ -60,7 +72,9 @@
         "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r3_main.m3u8",
         "genero":  "Cultura",
         "banda":  "FM",
-        "frecuenciaNumerica":  93.2
+        "frecuenciaNumerica":  93.2,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "ondacero",
@@ -69,7 +83,9 @@
         "streamUrl":  "https://atres-live.ondacero.es/live/ondacero/master.m3u8",
         "genero":  "Generalista",
         "banda":  "FM",
-        "frecuenciaNumerica":  93.5
+        "frecuenciaNumerica":  93.5,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "los40",
@@ -78,7 +94,9 @@
         "streamUrl":  "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40AAC.m3u8",
         "genero":  "Música",
         "banda":  "FM",
-        "frecuenciaNumerica":  93.9
+        "frecuenciaNumerica":  93.9,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "europafm",
@@ -87,7 +105,9 @@
         "streamUrl":  "https://atres-live.europafm.com/live/europafm/master.m3u8",
         "genero":  "Música",
         "banda":  "FM",
-        "frecuenciaNumerica":  94.9
+        "frecuenciaNumerica":  94.9,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "rne2",
@@ -96,7 +116,9 @@
         "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r2_main.m3u8",
         "genero":  "Clásica",
         "banda":  "FM",
-        "frecuenciaNumerica":  96.5
+        "frecuenciaNumerica":  96.5,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "ser",
@@ -105,7 +127,9 @@
         "streamUrl":  "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENASERAAC.m3u8",
         "genero":  "Generalista",
         "banda":  "FM",
-        "frecuenciaNumerica":  96.9
+        "frecuenciaNumerica":  96.9,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "cadenadial",
@@ -114,7 +138,9 @@
         "streamUrl":  "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIALAAC.m3u8",
         "genero":  "Música",
         "banda":  "FM",
-        "frecuenciaNumerica":  99.4
+        "frecuenciaNumerica":  99.4,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "cadena100",
@@ -123,7 +149,9 @@
         "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/cadena100.mp3",
         "genero":  "Música",
         "banda":  "FM",
-        "frecuenciaNumerica":  99.5
+        "frecuenciaNumerica":  99.5,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "rne4",
@@ -132,7 +160,9 @@
         "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r4_main.m3u8",
         "genero":  "Generalista",
         "banda":  "FM",
-        "frecuenciaNumerica":  100.8
+        "frecuenciaNumerica":  100.8,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "cope",
@@ -141,7 +171,9 @@
         "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/net1.mp3",
         "genero":  "Generalista",
         "banda":  "FM",
-        "frecuenciaNumerica":  102
+        "frecuenciaNumerica":  102,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "kissfm",
@@ -150,7 +182,9 @@
         "streamUrl":  "https://kissfm.kissfmradio.cires21.com/kissfm.mp3",
         "genero":  "Música",
         "banda":  "FM",
-        "frecuenciaNumerica":  102.7
+        "frecuenciaNumerica":  102.7,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "catradio",
@@ -159,7 +193,9 @@
         "streamUrl":  "https://directes-radio-int.3cat.cat/live-content/catalunya-radio-hls/master.m3u8",
         "genero":  "Noticias",
         "banda":  "FM",
-        "frecuenciaNumerica":  102.8
+        "frecuenciaNumerica":  102.8,
+        "pais":  "España",
+        "provincia":  "Barcelona"
     },
     {
         "id":  "am_rne5",
@@ -168,7 +204,9 @@
         "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r5_main.m3u8",
         "genero":  "Noticias",
         "banda":  "AM",
-        "frecuenciaNumerica":  576
+        "frecuenciaNumerica":  576,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "am_rac1",
@@ -177,7 +215,9 @@
         "streamUrl":  "https://streaming.rac1.cat/",
         "genero":  "Generalista",
         "banda":  "AM",
-        "frecuenciaNumerica":  612
+        "frecuenciaNumerica":  612,
+        "pais":  "España",
+        "provincia":  "Barcelona"
     },
     {
         "id":  "am_ser",
@@ -186,7 +226,9 @@
         "streamUrl":  "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENASERAAC.m3u8",
         "genero":  "Generalista",
         "banda":  "AM",
-        "frecuenciaNumerica":  666
+        "frecuenciaNumerica":  666,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "am_rne1",
@@ -195,7 +237,9 @@
         "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r1_main.m3u8",
         "genero":  "Noticias",
         "banda":  "AM",
-        "frecuenciaNumerica":  738
+        "frecuenciaNumerica":  738,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "am_cope",
@@ -204,7 +248,9 @@
         "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/net1.mp3",
         "genero":  "Generalista",
         "banda":  "AM",
-        "frecuenciaNumerica":  783
+        "frecuenciaNumerica":  783,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "am_rne3",
@@ -213,7 +259,9 @@
         "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r3_main.m3u8",
         "genero":  "Cultura",
         "banda":  "AM",
-        "frecuenciaNumerica":  855
+        "frecuenciaNumerica":  855,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "am_ondacero",
@@ -222,7 +270,9 @@
         "streamUrl":  "https://atres-live.ondacero.es/live/ondacero/master.m3u8",
         "genero":  "Generalista",
         "banda":  "AM",
-        "frecuenciaNumerica":  954
+        "frecuenciaNumerica":  954,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "am_rne2",
@@ -231,7 +281,9 @@
         "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r2_main.m3u8",
         "genero":  "Clásica",
         "banda":  "AM",
-        "frecuenciaNumerica":  1017
+        "frecuenciaNumerica":  1017,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "am_catradio",
@@ -240,7 +292,9 @@
         "streamUrl":  "https://directes-radio-int.3cat.cat/live-content/catalunya-radio-hls/master.m3u8",
         "genero":  "Noticias",
         "banda":  "AM",
-        "frecuenciaNumerica":  1107
+        "frecuenciaNumerica":  1107,
+        "pais":  "España",
+        "provincia":  "Barcelona"
     },
     {
         "id":  "am_catinfo",
@@ -249,7 +303,9 @@
         "streamUrl":  "https://directes-radio-int.3cat.cat/live-content/catalunya-informacio-hls/master.m3u8",
         "genero":  "Noticias",
         "banda":  "AM",
-        "frecuenciaNumerica":  1179
+        "frecuenciaNumerica":  1179,
+        "pais":  "España",
+        "provincia":  "Barcelona"
     },
     {
         "id":  "am_rne4",
@@ -258,7 +314,9 @@
         "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r4_main.m3u8",
         "genero":  "Generalista",
         "banda":  "AM",
-        "frecuenciaNumerica":  1260
+        "frecuenciaNumerica":  1260,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "am_rockfm",
@@ -267,7 +325,9 @@
         "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/rockfm.mp3",
         "genero":  "Rock",
         "banda":  "AM",
-        "frecuenciaNumerica":  1350
+        "frecuenciaNumerica":  1350,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "am_cadena100",
@@ -276,7 +336,9 @@
         "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/cadena100.mp3",
         "genero":  "Música",
         "banda":  "AM",
-        "frecuenciaNumerica":  1485
+        "frecuenciaNumerica":  1485,
+        "pais":  "España",
+        "provincia":  "Nacional"
     },
     {
         "id":  "am_europafm",
@@ -285,6 +347,8 @@
         "streamUrl":  "https://atres-live.europafm.com/live/europafm/master.m3u8",
         "genero":  "Música",
         "banda":  "AM",
-        "frecuenciaNumerica":  1602
+        "frecuenciaNumerica":  1602,
+        "pais":  "España",
+        "provincia":  "Nacional"
     }
 ]
