@@ -1,35 +1,290 @@
 [
-  { "id": "rac1", "frecuencia": "87.7 MHz", "nombre": "RAC1", "streamUrl": "https://rac1.cat", "genero": "Generalista", "banda": "FM", "frecuenciaNumerica": 87.7 },
-  { "id": "rne1", "frecuencia": "88.2 MHz", "nombre": "RNE Radio Nacional", "streamUrl": "https://rtve.es", "genero": "Noticias", "banda": "FM", "frecuenciaNumerica": 88.2 },
-  { "id": "rockfm", "frecuencia": "89.8 MHz", "nombre": "Rock FM", "streamUrl": "https://flumotion.com", "genero": "Rock", "banda": "FM", "frecuenciaNumerica": 89.8 },
-  { "id": "rne5", "frecuencia": "90.3 MHz", "nombre": "RNE Radio 5 Todo Noticias", "streamUrl": "https://rndfnk.com", "genero": "Noticias", "banda": "FM", "frecuenciaNumerica": 90.3 },
-  { "id": "catinfo", "frecuencia": "92.0 MHz", "nombre": "Catalunya Informació", "streamUrl": "https://3cat.cat", "genero": "Noticias", "banda": "FM", "frecuenciaNumerica": 92.0 },
-  { "id": "icat", "frecuencia": "92.5 MHz", "nombre": "iCat", "streamUrl": "https://3cat.cat", "genero": "Música", "banda": "FM", "frecuenciaNumerica": 92.5 },
-  { "id": "rne3", "frecuencia": "93.2 MHz", "nombre": "RNE Radio 3", "streamUrl": "https://rtve.es", "genero": "Cultura", "banda": "FM", "frecuenciaNumerica": 93.2 },
-  { "id": "ondacero", "frecuencia": "93.5 MHz", "nombre": "Onda Cero", "streamUrl": "https://ondacero.es", "genero": "Generalista", "banda": "FM", "frecuenciaNumerica": 93.5 },
-  { "id": "los40", "frecuencia": "93.9 MHz", "nombre": "LOS40", "streamUrl": "https://streamtheworld.com", "genero": "Música", "banda": "FM", "frecuenciaNumerica": 93.9 },
-  { "id": "europafm", "frecuencia": "94.9 MHz", "nombre": "Europa FM", "streamUrl": "https://europafm.com", "genero": "Música", "banda": "FM", "frecuenciaNumerica": 94.9 },
-  { "id": "rne2", "frecuencia": "96.5 MHz", "nombre": "RNE Radio Clásica", "streamUrl": "https://rtve.es", "genero": "Clásica", "banda": "FM", "frecuenciaNumerica": 96.5 },
-  { "id": "ser", "frecuencia": "96.9 MHz", "nombre": "Cadena SER", "streamUrl": "https://streamtheworld.com", "genero": "Generalista", "banda": "FM", "frecuenciaNumerica": 96.9 },
-  { "id": "cadenadial", "frecuencia": "99.4 MHz", "nombre": "Cadena Dial", "streamUrl": "https://streamtheworld.com", "genero": "Música", "banda": "FM", "frecuenciaNumerica": 99.4 },
-  { "id": "cadena100", "frecuencia": "99.5 MHz", "nombre": "Cadena 100", "streamUrl": "https://flumotion.com", "genero": "Música", "banda": "FM", "frecuenciaNumerica": 99.5 },
-  { "id": "rne4", "frecuencia": "100.8 MHz", "nombre": "RNE Ràdio 4", "streamUrl": "https://rtve.es", "genero": "Generalista", "banda": "FM", "frecuenciaNumerica": 100.8 },
-  { "id": "cope", "frecuencia": "102.0 MHz", "nombre": "COPE", "streamUrl": "https://flumotion.com", "genero": "Generalista", "banda": "FM", "frecuenciaNumerica": 102.0 },
-  { "id": "kissfm", "frecuencia": "102.7 MHz", "nombre": "Kiss FM", "streamUrl": "https://cires21.com", "genero": "Música", "banda": "FM", "frecuenciaNumerica": 102.7 },
-  { "id": "catradio", "frecuencia": "102.8 MHz", "nombre": "Catalunya Ràdio", "streamUrl": "https://3cat.cat", "genero": "Noticias", "banda": "FM", "frecuenciaNumerica": 102.8 },
-
-  { "id": "am_rne5", "frecuencia": "576 kHz", "nombre": "RNE Radio 5 Todo Noticias (OM)", "streamUrl": "https://rndfnk.com", "genero": "Noticias", "banda": "AM", "frecuenciaNumerica": 576.0 },
-  { "id": "am_rac1", "frecuencia": "612 kHz", "nombre": "RAC1 Onda Media", "streamUrl": "https://rac1.cat", "genero": "Generalista", "banda": "AM", "frecuenciaNumerica": 612.0 },
-  { "id": "am_ser", "frecuencia": "666 kHz", "nombre": "Cadena SER Onda Media", "streamUrl": "https://streamtheworld.com", "genero": "Generalista", "banda": "AM", "frecuenciaNumerica": 666.0 },
-  { "id": "am_rne1", "frecuencia": "738 kHz", "nombre": "RNE Radio Nacional (OM)", "streamUrl": "https://rtve.es", "genero": "Noticias", "banda": "AM", "frecuenciaNumerica": 738.0 },
-  { "id": "am_cope", "frecuencia": "783 kHz", "nombre": "COPE Onda Media", "streamUrl": "https://flumotion.com", "genero": "Generalista", "banda": "AM", "frecuenciaNumerica": 783.0 },
-  { "id": "am_rne3", "frecuencia": "855 kHz", "nombre": "RNE Radio 3 (OM)", "streamUrl": "https://rtve.es", "genero": "Cultura", "banda": "AM", "frecuenciaNumerica": 855.0 },
-  { "id": "am_ondacero", "frecuencia": "954 kHz", "nombre": "Onda Cero Onda Media", "streamUrl": "https://ondacero.es", "genero": "Generalista", "banda": "AM", "frecuenciaNumerica": 954.0 },
-  { "id": "am_rne2", "frecuencia": "1017 kHz", "nombre": "RNE Radio Clásica (OM)", "streamUrl": "https://rtve.es", "genero": "Clásica", "banda": "AM", "frecuenciaNumerica": 1017.0 },
-  { "id": "am_catradio", "frecuencia": "1107 kHz", "nombre": "Catalunya Ràdio (OM)", "streamUrl": "https://3cat.cat", "genero": "Noticias", "banda": "AM", "frecuenciaNumerica": 1107.0 },
-  { "id": "am_catinfo", "frecuencia": "1179 kHz", "nombre": "Catalunya Informació (OM)", "streamUrl": "https://3cat.cat", "genero": "Noticias", "banda": "AM", "frecuenciaNumerica": 1179.0 },
-  { "id": "am_rne4", "frecuencia": "1260 kHz", "nombre": "RNE Ràdio 4 (OM)", "streamUrl": "https://rtve.es", "genero": "Generalista", "banda": "AM", "frecuenciaNumerica": 1260.0 },
-  { "id": "am_rockfm", "frecuencia": "1350 kHz", "nombre": "Rock FM (OM)", "streamUrl": "https://flumotion.com", "genero": "Rock", "banda": "AM", "frecuenciaNumerica": 1350.0 },
-  { "id": "am_cadena100", "frecuencia": "1485 kHz", "nombre": "Cadena 100 (OM)", "streamUrl": "https://flumotion.com", "genero": "Música", "banda": "AM", "frecuenciaNumerica": 1485.0 },
-  { "id": "am_europafm", "frecuencia": "1602 kHz", "nombre": "Europa FM (OM)", "streamUrl": "https://europafm.com", "genero": "Música", "banda": "AM", "frecuenciaNumerica": 1602.0 }
+    {
+        "id":  "rac1",
+        "frecuencia":  "87.7 MHz",
+        "nombre":  "RAC1",
+        "streamUrl":  "https://streaming.rac1.cat/",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  87.7
+    },
+    {
+        "id":  "rne1",
+        "frecuencia":  "88.2 MHz",
+        "nombre":  "RNE Radio Nacional",
+        "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r1_main.m3u8",
+        "genero":  "Noticias",
+        "banda":  "FM",
+        "frecuenciaNumerica":  88.2
+    },
+    {
+        "id":  "rockfm",
+        "frecuencia":  "89.8 MHz",
+        "nombre":  "Rock FM",
+        "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/rockfm.mp3",
+        "genero":  "Rock",
+        "banda":  "FM",
+        "frecuenciaNumerica":  89.8
+    },
+    {
+        "id":  "rne5",
+        "frecuencia":  "90.3 MHz",
+        "nombre":  "RNE Radio 5 Todo Noticias",
+        "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r5_main.m3u8",
+        "genero":  "Noticias",
+        "banda":  "FM",
+        "frecuenciaNumerica":  90.3
+    },
+    {
+        "id":  "catinfo",
+        "frecuencia":  "92.0 MHz",
+        "nombre":  "Catalunya Informació",
+        "streamUrl":  "https://directes-radio-int.3cat.cat/live-content/catalunya-informacio-hls/master.m3u8",
+        "genero":  "Noticias",
+        "banda":  "FM",
+        "frecuenciaNumerica":  92
+    },
+    {
+        "id":  "icat",
+        "frecuencia":  "92.5 MHz",
+        "nombre":  "iCat",
+        "streamUrl":  "https://directes-radio-int.3cat.cat/live-content/icat-hls/master.m3u8",
+        "genero":  "Música",
+        "banda":  "FM",
+        "frecuenciaNumerica":  92.5
+    },
+    {
+        "id":  "rne3",
+        "frecuencia":  "93.2 MHz",
+        "nombre":  "RNE Radio 3",
+        "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r3_main.m3u8",
+        "genero":  "Cultura",
+        "banda":  "FM",
+        "frecuenciaNumerica":  93.2
+    },
+    {
+        "id":  "ondacero",
+        "frecuencia":  "93.5 MHz",
+        "nombre":  "Onda Cero",
+        "streamUrl":  "https://atres-live.ondacero.es/live/ondacero/master.m3u8",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  93.5
+    },
+    {
+        "id":  "los40",
+        "frecuencia":  "93.9 MHz",
+        "nombre":  "LOS40",
+        "streamUrl":  "https://playerservices.streamtheworld.com/api/livestream-redirect/LOS40AAC.m3u8",
+        "genero":  "Música",
+        "banda":  "FM",
+        "frecuenciaNumerica":  93.9
+    },
+    {
+        "id":  "europafm",
+        "frecuencia":  "94.9 MHz",
+        "nombre":  "Europa FM",
+        "streamUrl":  "https://atres-live.europafm.com/live/europafm/master.m3u8",
+        "genero":  "Música",
+        "banda":  "FM",
+        "frecuenciaNumerica":  94.9
+    },
+    {
+        "id":  "rne2",
+        "frecuencia":  "96.5 MHz",
+        "nombre":  "RNE Radio Clásica",
+        "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r2_main.m3u8",
+        "genero":  "Clásica",
+        "banda":  "FM",
+        "frecuenciaNumerica":  96.5
+    },
+    {
+        "id":  "ser",
+        "frecuencia":  "96.9 MHz",
+        "nombre":  "Cadena SER",
+        "streamUrl":  "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENASERAAC.m3u8",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  96.9
+    },
+    {
+        "id":  "cadenadial",
+        "frecuencia":  "99.4 MHz",
+        "nombre":  "Cadena Dial",
+        "streamUrl":  "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENADIALAAC.m3u8",
+        "genero":  "Música",
+        "banda":  "FM",
+        "frecuenciaNumerica":  99.4
+    },
+    {
+        "id":  "cadena100",
+        "frecuencia":  "99.5 MHz",
+        "nombre":  "Cadena 100",
+        "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/cadena100.mp3",
+        "genero":  "Música",
+        "banda":  "FM",
+        "frecuenciaNumerica":  99.5
+    },
+    {
+        "id":  "rne4",
+        "frecuencia":  "100.8 MHz",
+        "nombre":  "RNE Ràdio 4",
+        "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r4_main.m3u8",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  100.8
+    },
+    {
+        "id":  "cope",
+        "frecuencia":  "102.0 MHz",
+        "nombre":  "COPE",
+        "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/net1.mp3",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  102
+    },
+    {
+        "id":  "kissfm",
+        "frecuencia":  "102.7 MHz",
+        "nombre":  "Kiss FM",
+        "streamUrl":  "https://kissfm.kissfmradio.cires21.com/kissfm.mp3",
+        "genero":  "Música",
+        "banda":  "FM",
+        "frecuenciaNumerica":  102.7
+    },
+    {
+        "id":  "catradio",
+        "frecuencia":  "102.8 MHz",
+        "nombre":  "Catalunya Ràdio",
+        "streamUrl":  "https://directes-radio-int.3cat.cat/live-content/catalunya-radio-hls/master.m3u8",
+        "genero":  "Noticias",
+        "banda":  "FM",
+        "frecuenciaNumerica":  102.8
+    },
+    {
+        "id":  "am_rne5",
+        "frecuencia":  "576 kHz",
+        "nombre":  "RNE Radio 5 Todo Noticias (OM)",
+        "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r5_main.m3u8",
+        "genero":  "Noticias",
+        "banda":  "AM",
+        "frecuenciaNumerica":  576
+    },
+    {
+        "id":  "am_rac1",
+        "frecuencia":  "612 kHz",
+        "nombre":  "RAC1 Onda Media",
+        "streamUrl":  "https://streaming.rac1.cat/",
+        "genero":  "Generalista",
+        "banda":  "AM",
+        "frecuenciaNumerica":  612
+    },
+    {
+        "id":  "am_ser",
+        "frecuencia":  "666 kHz",
+        "nombre":  "Cadena SER Onda Media",
+        "streamUrl":  "https://playerservices.streamtheworld.com/api/livestream-redirect/CADENASERAAC.m3u8",
+        "genero":  "Generalista",
+        "banda":  "AM",
+        "frecuenciaNumerica":  666
+    },
+    {
+        "id":  "am_rne1",
+        "frecuencia":  "738 kHz",
+        "nombre":  "RNE Radio Nacional (OM)",
+        "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r1_main.m3u8",
+        "genero":  "Noticias",
+        "banda":  "AM",
+        "frecuenciaNumerica":  738
+    },
+    {
+        "id":  "am_cope",
+        "frecuencia":  "783 kHz",
+        "nombre":  "COPE Onda Media",
+        "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/net1.mp3",
+        "genero":  "Generalista",
+        "banda":  "AM",
+        "frecuenciaNumerica":  783
+    },
+    {
+        "id":  "am_rne3",
+        "frecuencia":  "855 kHz",
+        "nombre":  "RNE Radio 3 (OM)",
+        "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r3_main.m3u8",
+        "genero":  "Cultura",
+        "banda":  "AM",
+        "frecuenciaNumerica":  855
+    },
+    {
+        "id":  "am_ondacero",
+        "frecuencia":  "954 kHz",
+        "nombre":  "Onda Cero Onda Media",
+        "streamUrl":  "https://atres-live.ondacero.es/live/ondacero/master.m3u8",
+        "genero":  "Generalista",
+        "banda":  "AM",
+        "frecuenciaNumerica":  954
+    },
+    {
+        "id":  "am_rne2",
+        "frecuencia":  "1017 kHz",
+        "nombre":  "RNE Radio Clásica (OM)",
+        "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r2_main.m3u8",
+        "genero":  "Clásica",
+        "banda":  "AM",
+        "frecuenciaNumerica":  1017
+    },
+    {
+        "id":  "am_catradio",
+        "frecuencia":  "1107 kHz",
+        "nombre":  "Catalunya Ràdio (OM)",
+        "streamUrl":  "https://directes-radio-int.3cat.cat/live-content/catalunya-radio-hls/master.m3u8",
+        "genero":  "Noticias",
+        "banda":  "AM",
+        "frecuenciaNumerica":  1107
+    },
+    {
+        "id":  "am_catinfo",
+        "frecuencia":  "1179 kHz",
+        "nombre":  "Catalunya Informació (OM)",
+        "streamUrl":  "https://directes-radio-int.3cat.cat/live-content/catalunya-informacio-hls/master.m3u8",
+        "genero":  "Noticias",
+        "banda":  "AM",
+        "frecuenciaNumerica":  1179
+    },
+    {
+        "id":  "am_rne4",
+        "frecuencia":  "1260 kHz",
+        "nombre":  "RNE Ràdio 4 (OM)",
+        "streamUrl":  "https://rtvelivestream.rtve.es/rtvesec/rne/rne_r4_main.m3u8",
+        "genero":  "Generalista",
+        "banda":  "AM",
+        "frecuenciaNumerica":  1260
+    },
+    {
+        "id":  "am_rockfm",
+        "frecuencia":  "1350 kHz",
+        "nombre":  "Rock FM (OM)",
+        "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/rockfm.mp3",
+        "genero":  "Rock",
+        "banda":  "AM",
+        "frecuenciaNumerica":  1350
+    },
+    {
+        "id":  "am_cadena100",
+        "frecuencia":  "1485 kHz",
+        "nombre":  "Cadena 100 (OM)",
+        "streamUrl":  "https://flucast03-h-cloud.flumotion.com/cope/cadena100.mp3",
+        "genero":  "Música",
+        "banda":  "AM",
+        "frecuenciaNumerica":  1485
+    },
+    {
+        "id":  "am_europafm",
+        "frecuencia":  "1602 kHz",
+        "nombre":  "Europa FM (OM)",
+        "streamUrl":  "https://atres-live.europafm.com/live/europafm/master.m3u8",
+        "genero":  "Música",
+        "banda":  "AM",
+        "frecuenciaNumerica":  1602
+    }
 ]
