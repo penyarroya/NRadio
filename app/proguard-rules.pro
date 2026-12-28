@@ -1,0 +1,14 @@
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
+-keep class kotlin.** { *; }
+-keep class kotlinx.** { *; }
+-keep class es.jlrn.miradio.** { *; }
+-keepclassmembers class es.jlrn.miradio.** { *; }
+-keep class androidx.media3.** { *; }
+-keep class dagger.hilt.** { *; }
+-dontwarn kotlin.**
+-dontwarn kotlinx.**
+-dontwarn okhttp3.**
+-dontwarn retrofit2.**
+-dontwarn org.conscrypt.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.openjsse.**
