@@ -30,7 +30,7 @@ internal class EmisorasRepositoryImpl @Inject constructor(
 
     private val gson = Gson()
     private val cacheFile = File(context.filesDir, "emisoras_cache.json")
-    private val remoteCatalogUrl: String? = null
+    private val remoteCatalogUrl: String? = "https://raw.githubusercontent.com/penyarroya/NRadio/main/app/src/main/assets/emisoras_default.json"
 
     private data class EmisoraJsonDto(
         @SerializedName("id") val id: String?,
