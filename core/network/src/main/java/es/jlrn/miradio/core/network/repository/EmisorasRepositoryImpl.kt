@@ -58,7 +58,7 @@ internal class EmisorasRepositoryImpl @Inject constructor(
     }
 
     private fun cargarCatalogoLocalJson(): List<Emisora> {
-        val desdeCache = if (cacheFile.exists()) parsearJsonNativo(cacheFile.readText()) else emptyList()
+        val desdeCache = if (cacheFile.exists() && cacheFile.lastModified() > System.currentTimeMillis() - 3600_000L) parsearJsonNativo(cacheFile.readText()) else emptyList()
         if (desdeCache.isNotEmpty()) return desdeCache
         val desdeAssets = context.assets.open("emisoras_default.json").bufferedReader().use { it.readText() }
         return parsearJsonNativo(desdeAssets)

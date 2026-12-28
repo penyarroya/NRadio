@@ -173,6 +173,39 @@ class RadioPlayerViewModel @Inject constructor(
     }
 
     fun cambiarPerfilEcualizador(perfil: PerfilEcualizador) = audioController.aplicarPerfilEcualizador(perfil)
+    private val _escaneando = MutableStateFlow(false)
+    val escaneando: StateFlow<Boolean> = _escaneando.asStateFlow()
+    private var jobScan: Job? = null
+
+    fun iniciarBarridoAutomatico(haciaArriba: Boolean) {
+        jobScan?.cancel()
+        val bandaActual = _bandaSeleccionada.value
+        val candidatas = _todasEmisoras.value
+            .filter { it.banda == bandaActual }
+            .sortedBy { it.frecuenciaNumerica }
+        if (candidatas.isEmpty()) return
+
+        val freqInicio = _frecuenciaDial.value
+        val destino = if (haciaArriba) {
+            candidatas.firstOrNull { it.frecuenciaNumerica > freqInicio + 0.05f } ?: candidatas.first()
+        } else {
+            candidatas.lastOrNull { it.frecuenciaNumerica < freqInicio - 0.05f } ?: candidatas.last()
+        }
+
+        jobScan = viewModelScope.launch {
+            _escaneando.value = true
+            val pasos = 14
+            val inicio = _frecuenciaDial.value
+            val fin = destino.frecuenciaNumerica
+            for (i in 1..pasos) {
+                val interp = inicio + (fin - inicio) * (i.toFloat() / pasos)
+                _frecuenciaDial.value = if (bandaActual == BandaRadio.FM) (interp * 10).toInt() / 10f else interp.toInt().toFloat()
+                delay(45L)
+            }
+            _escaneando.value = false
+            sintonizar(destino)
+        }
+    }
     fun alternarPlayPause() = audioController.alternarPlayPause()
     fun detener() = audioController.detener()
 }

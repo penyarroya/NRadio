@@ -35,7 +35,10 @@ internal fun PanelDialAnalogico(
     enDirecto: Boolean,
     onCambioBanda: (BandaRadio) -> Unit,
     onCambioFrecuencia: (Float) -> Unit,
-    onSoltarDial: (Float) -> Unit
+    onSoltarDial: (Float) -> Unit,
+    escaneando: Boolean = false,
+    onScanAtras: () -> Unit = {},
+    onScanAdelante: () -> Unit = {}
 ) {
     val haptic = LocalHapticFeedback.current
     val minFreq = if (banda == BandaRadio.FM) 87.5f else 530f

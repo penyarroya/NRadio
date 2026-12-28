@@ -31,6 +31,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val presintonias by viewModel.presintonias.collectAsState()
     val minutosApagado by viewModel.minutosApagado.collectAsState()
     val perfilEq by viewModel.perfilEcualizador.collectAsState()
+    val escaneando by viewModel.escaneando.collectAsState()
     var mostrarMenuTimer by remember { mutableStateOf(false) }
     var mostrarMenuEq by remember { mutableStateOf(false) }
 
@@ -80,7 +81,10 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 enDirecto = estado is EstadoReproduccion.Reproduciendo,
                 onCambioBanda = viewModel::cambiarBanda,
                 onCambioFrecuencia = viewModel::moverDial,
-                onSoltarDial = viewModel::sintonizarPorDial
+                onSoltarDial = viewModel::sintonizarPorDial,
+                escaneando = escaneando,
+                onScanAtras = { viewModel.iniciarBarridoAutomatico(false) },
+                onScanAdelante = { viewModel.iniciarBarridoAutomatico(true) }
             )
             FilaPresintonias(
                 presintonias = presintonias,
