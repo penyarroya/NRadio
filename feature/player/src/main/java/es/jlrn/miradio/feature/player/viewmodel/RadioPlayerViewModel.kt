@@ -152,7 +152,10 @@ class RadioPlayerViewModel @Inject constructor(
             is EstadoReproduccion.Reproduciendo -> st.emisora
             is EstadoReproduccion.Cargando -> st.emisora
             is EstadoReproduccion.Pausado -> st.emisora
-            else -> null
+            is EstadoReproduccion.Error -> st.emisora
+            else -> _todasEmisoras.value.firstOrNull {
+                it.banda == _bandaSeleccionada.value && kotlin.math.abs(it.frecuenciaNumerica - _frecuenciaDial.value) < 0.2f
+            }
         } ?: return
         viewModelScope.launch { favoritosRepo.guardarPresintonia(slot, actual) }
     }

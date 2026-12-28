@@ -34,6 +34,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val escaneando by viewModel.escaneando.collectAsState()
     var mostrarMenuTimer by remember { mutableStateOf(false) }
     var mostrarMenuEq by remember { mutableStateOf(false) }
+    var mostrarBuscador by remember { mutableStateOf(false) }
 
     val categorias = listOf("Todas", "Favoritas", "Generalista", "Noticias", "Música", "Rock", "Cultura")
 
@@ -42,6 +43,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
             TopAppBar(
                 title = { Text("NRadio", fontWeight = FontWeight.ExtraBold) },
                 actions = {
+                    TextButton(onClick = { mostrarBuscador = !mostrarBuscador; if (!mostrarBuscador) viewModel.onBusquedaCambio("") }) { Text(if (mostrarBuscador) "Cerrar" else "Buscar") }
                     Box {
                         TextButton(onClick = { mostrarMenuEq = true }) { Text("EQ: ${perfilEq.name}") }
                         DropdownMenu(expanded = mostrarMenuEq, onDismissRequest = { mostrarMenuEq = false }) {
@@ -92,14 +94,16 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 onPulsarSlot = { slot -> presintonias[slot]?.let { viewModel.sintonizar(it) } },
                 onMantenerSlot = { slot -> viewModel.guardarEnPresintonia(slot) }
             )
-            OutlinedTextField(
-                value = busqueda,
-                onValueChange = viewModel::onBusquedaCambio,
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Buscar cadena, ciudad o frecuencia...") },
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp)
-            )
+            if (mostrarBuscador) {
+                OutlinedTextField(
+                    value = busqueda,
+                    onValueChange = viewModel::onBusquedaCambio,
+                    modifier = Modifier.fillMaxWidth(),
+                    placeholder = { Text("Buscar cadena, ciudad o frecuencia...") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(categorias) { cat ->
                     FilterChip(
