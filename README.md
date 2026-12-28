@@ -1,4 +1,4 @@
-# NRadio (v2.7)
+# NRadio (v2.8)
 
 Sintonizador profesional AM/FM para Android (Kotlin + Jetpack Compose) bajo arquitectura **Modulith**.
 
@@ -10,4 +10,4 @@ Sintonizador profesional AM/FM para Android (Kotlin + Jetpack Compose) bajo arqu
 * **Seguridad:** Validación de firma SHA-256 + UID en `MediaSession`, `allowBackup="false"` y firma RSA-2048 con R8.
 
 ## APK de Producción
-Ubicado en: `app/build/outputs/apk/release/NRadio-v2.7.apk`
+Ubicado en: `app/build/outputs/apk/release/NRadio-v2.8.apk`
