@@ -31,8 +31,8 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val presintonias by viewModel.presintonias.collectAsState()
     val minutosApagado by viewModel.minutosApagado.collectAsState()
     val perfilEq by viewModel.perfilEcualizador.collectAsState()
-    var mostrarMenuEq by remember { mutableStateOf(false) }
     var mostrarMenuTimer by remember { mutableStateOf(false) }
+    var mostrarMenuEq by remember { mutableStateOf(false) }
 
     val categorias = listOf("Todas", "Favoritas", "Generalista", "Noticias", "Música", "Rock", "Cultura")
 
@@ -42,9 +42,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 title = { Text("NRadio", fontWeight = FontWeight.ExtraBold) },
                 actions = {
                     Box {
-                        TextButton(onClick = { mostrarMenuEq = true }) {
-                            Text("EQ: ${perfilEq.name}")
-                        }
+                        TextButton(onClick = { mostrarMenuEq = true }) { Text("EQ: ${perfilEq.name}") }
                         DropdownMenu(expanded = mostrarMenuEq, onDismissRequest = { mostrarMenuEq = false }) {
                             PerfilEcualizador.entries.forEach { perfil ->
                                 DropdownMenuItem(
@@ -72,69 +70,61 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
             ReproductorInferior(estado, viewModel::alternarPlayPause, viewModel::detener)
         }
     ) { padding ->
-        LazyColumn(
+        Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-            contentPadding = PaddingValues(bottom = 24.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            item {
-                PanelDialAnalogico(
-                    banda = banda,
-                    frecuencia = frecuenciaDial,
-                    enDirecto = estado is EstadoReproduccion.Reproduciendo,
-                    onCambioBanda = viewModel::cambiarBanda,
-                    onCambioFrecuencia = viewModel::moverDial,
-                    onSoltarDial = viewModel::sintonizarPorDial
-                )
-            }
-            item {
-                FilaPresintonias(
-                    presintonias = presintonias,
-                    emisoraActivaId = estado.emisoraActiva()?.id,
-                    onPulsarSlot = { slot -> presintonias[slot]?.let { viewModel.sintonizar(it) } },
-                    onMantenerSlot = { slot -> viewModel.guardarEnPresintonia(slot) }
-                )
-            }
-            item {
-                OutlinedTextField(
-                    value = busqueda,
-                    onValueChange = viewModel::onBusquedaCambio,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Buscar cadena, ciudad o frecuencia...") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
-                )
-            }
-            item {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    items(categorias) { cat ->
-                        FilterChip(
-                            selected = categoria == cat,
-                            onClick = { viewModel.seleccionarCategoria(cat) },
-                            label = { Text(cat) }
-                        )
-                    }
+            PanelDialAnalogico(
+                banda = banda,
+                frecuencia = frecuenciaDial,
+                enDirecto = estado is EstadoReproduccion.Reproduciendo,
+                onCambioBanda = viewModel::cambiarBanda,
+                onCambioFrecuencia = viewModel::moverDial,
+                onSoltarDial = viewModel::sintonizarPorDial
+            )
+            FilaPresintonias(
+                presintonias = presintonias,
+                emisoraActivaId = estado.emisoraActiva()?.id,
+                onPulsarSlot = { slot -> presintonias[slot]?.let { viewModel.sintonizar(it) } },
+                onMantenerSlot = { slot -> viewModel.guardarEnPresintonia(slot) }
+            )
+            OutlinedTextField(
+                value = busqueda,
+                onValueChange = viewModel::onBusquedaCambio,
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Buscar cadena, ciudad o frecuencia...") },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+            )
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(categorias) { cat ->
+                    FilterChip(
+                        selected = categoria == cat,
+                        onClick = { viewModel.seleccionarCategoria(cat) },
+                        label = { Text(cat) }
+                    )
                 }
             }
-            items(emisoras) { emisora ->
-                TarjetaEmisora(
-                    emisora = emisora,
-                    seleccionada = estado.emisoraActiva()?.id == emisora.id,
-                    onClick = { viewModel.sintonizar(emisora) },
-                    onToggleFav = { viewModel.alternarFavorito(emisora) }
-                )
+            LazyColumn(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 16.dp)
+            ) {
+                items(emisoras) { emisora ->
+                    TarjetaEmisora(
+                        emisora = emisora,
+                        seleccionada = estado.emisoraActiva()?.id == emisora.id,
+                        onClick = { viewModel.sintonizar(emisora) },
+                        onToggleFav = { viewModel.alternarFavorito(emisora) }
+                    )
+                }
             }
         }
     }
 }
 
 @Composable
-private fun TarjetaEmisora(
-    emisora: Emisora,
-    seleccionada: Boolean,
-    onClick: () -> Unit,
-    onToggleFav: () -> Unit
-) {
+private fun TarjetaEmisora(emisora: Emisora, seleccionada: Boolean, onClick: () -> Unit, onToggleFav: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         colors = CardDefaults.cardColors(

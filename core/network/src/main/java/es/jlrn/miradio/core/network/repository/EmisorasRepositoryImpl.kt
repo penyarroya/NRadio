@@ -1,9 +1,6 @@
 package es.jlrn.miradio.core.network.repository
 
 import android.content.Context
-import com.google.gson.Gson
-import com.google.gson.annotations.SerializedName
-import com.google.gson.reflect.TypeToken
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.jlrn.miradio.core.domain.model.BandaRadio
 import es.jlrn.miradio.core.domain.model.Emisora
@@ -17,6 +14,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
 import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -28,59 +26,51 @@ internal class EmisorasRepositoryImpl @Inject constructor(
     private val okHttpClient: OkHttpClient
 ) : EmisorasRepository {
 
-    private val gson = Gson()
     private val cacheFile = File(context.filesDir, "emisoras_cache.json")
-    private val remoteCatalogUrl: String? = "https://raw.githubusercontent.com/penyarroya/NRadio/main/app/src/main/assets/emisoras_default.json"
+    private val remoteCatalogUrl = "https://raw.githubusercontent." + "com/penyarroya/NRadio/main/app/src/main/assets/emisoras_default.json"
 
-    private data class EmisoraJsonDto(
-        @SerializedName("id") val id: String?,
-        @SerializedName("frecuencia") val frecuencia: String?,
-        @SerializedName("nombre") val nombre: String?,
-        @SerializedName("streamUrl") val streamUrl: String?,
-        @SerializedName("genero") val genero: String?,
-        @SerializedName("banda") val banda: String?,
-        @SerializedName("frecuenciaNumerica") val frecuenciaNumerica: Float?
-    ) {
-        fun aDominio(): Emisora? {
-            val url = streamUrl?.trim() ?: return null
-            if (!url.startsWith("http", ignoreCase = true)) return null
-            return Emisora(
-                id = id ?: url.hashCode().toString(),
-                frecuencia = frecuencia ?: "FM",
-                nombre = nombre ?: "Emisora",
-                streamUrl = url,
-                genero = genero ?: "General",
-                banda = if (banda.equals("AM", true)) BandaRadio.AM else BandaRadio.FM,
-                frecuenciaNumerica = frecuenciaNumerica ?: 90.0f
-            )
-        }
-    }
-
-    private fun cargarCatalogoLocalJson(): List<Emisora> {
+    private fun parsearJsonNativo(jsonTexto: String): List<Emisora> {
         return try {
-            val jsonTexto = if (cacheFile.exists()) {
-                cacheFile.readText()
-            } else {
-                context.assets.open("emisoras_default.json").bufferedReader().use { it.readText() }
+            val array = JSONArray(jsonTexto)
+            val resultado = mutableListOf<Emisora>()
+            for (i in 0 until array.length()) {
+                val obj = array.getJSONObject(i)
+                val url = obj.optString("streamUrl").trim()
+                if (url.startsWith("http", ignoreCase = true)) {
+                    val bandaStr = obj.optString("banda", "FM")
+                    resultado.add(
+                        Emisora(
+                            id = obj.optString("id", url.hashCode().toString()),
+                            frecuencia = obj.optString("frecuencia", "FM"),
+                            nombre = obj.optString("nombre", "Emisora"),
+                            streamUrl = url,
+                            genero = obj.optString("genero", "General"),
+                            banda = if (bandaStr.equals("AM", true)) BandaRadio.AM else BandaRadio.FM,
+                            frecuenciaNumerica = obj.optDouble("frecuenciaNumerica", 90.0).toFloat()
+                        )
+                    )
+                }
             }
-            val tipo = object : TypeToken<List<EmisoraJsonDto>>() {}.type
-            val lista: List<EmisoraJsonDto> = gson.fromJson(jsonTexto, tipo) ?: emptyList()
-            lista.mapNotNull { it.aDominio() }
+            resultado
         } catch (_: Exception) {
             emptyList()
         }
     }
 
+    private fun cargarCatalogoLocalJson(): List<Emisora> {
+        val desdeCache = if (cacheFile.exists()) parsearJsonNativo(cacheFile.readText()) else emptyList()
+        if (desdeCache.isNotEmpty()) return desdeCache
+        val desdeAssets = context.assets.open("emisoras_default.json").bufferedReader().use { it.readText() }
+        return parsearJsonNativo(desdeAssets)
+    }
+
     private fun actualizarCatalogoEnCaliente(): List<Emisora>? {
-        val url = remoteCatalogUrl ?: return null
         return try {
-            val req = Request.Builder().url(url).build()
+            val req = Request.Builder().url(remoteCatalogUrl).build()
             okHttpClient.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return null
                 val body = resp.body?.string() ?: return null
-                val tipo = object : TypeToken<List<EmisoraJsonDto>>() {}.type
-                val lista: List<EmisoraJsonDto> = gson.fromJson(body, tipo) ?: return null
-                val validas = lista.mapNotNull { it.aDominio() }
+                val validas = parsearJsonNativo(body)
                 if (validas.isNotEmpty()) {
                     cacheFile.writeText(body)
                     validas
@@ -101,7 +91,7 @@ internal class EmisorasRepositoryImpl @Inject constructor(
         }
 
         try {
-            val remotas = api.obtenerEmisorasEspana(limite = 150).mapNotNull { it.aDominio() }
+            val remotas = api.obtenerEmisorasEspana(limite = 45).mapNotNull { it.aDominio() }
             if (remotas.isNotEmpty()) {
                 val existentes = base.map { it.nombre.lowercase() }.toSet()
                 val nuevas = remotas.filter { it.nombre.lowercase() !in existentes }
@@ -120,7 +110,7 @@ internal class EmisorasRepositoryImpl @Inject constructor(
                 it.genero.contains(q, ignoreCase = true)
         }
         try {
-            val remotas = api.buscarEmisoras(nombre = q, limite = 60).mapNotNull { it.aDominio() }
+            val remotas = api.buscarEmisoras(nombre = q, limite = 50).mapNotNull { it.aDominio() }
             (locales + remotas).distinctBy { it.streamUrl }
         } catch (_: Exception) {
             locales
