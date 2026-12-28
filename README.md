@@ -1,13 +1,8 @@
 # NRadio (v3.5)
 
-Sintonizador profesional AM/FM para Android (Kotlin + Jetpack Compose) bajo arquitectura **Modulith**.
+Sintonizador FM/AM para Android en Kotlin y Compose.
 
-## Funcionalidades
-* **Sintonizador Dual AM / FM:** Dial analógico interactivo en `Canvas` (87.5–108.0 MHz y 530–1700 kHz) con vibración háptica.
-* **Android Auto (`MediaLibraryService`):** Navegación nativa en coche por Favoritas, Banda FM y Banda AM.
-* **Ecualizador Hardware DSP:** 5 bandas + Bass Boost vinculados a ExoPlayer (*Plana, Voz, Música, Graves, Rock*).
-* **Catálogo Remoto en Caliente + Autorreparación:** Sincronización automática desde GitHub JSON y fallback inteligente ante caídas de stream.
-* **Seguridad:** Validación de firma SHA-256 + UID en `MediaSession`, `allowBackup="false"` y firma RSA-2048 con R8.
-
-## APK de Producción
-Ubicado en: `app/build/outputs/apk/release/NRadio-v3.5.apk`
+* Dial Canvas FM/AM con barrido SCAN y vibracion
+* Filtro por Pais y Comunidad autonoma
+* Ecualizador DSP y soporte Android Auto
+* APK: app/build/outputs/apk/release/NRadio-v3.5.apk

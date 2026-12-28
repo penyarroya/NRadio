@@ -1,31 +1,44 @@
 # Bitácora de Desarrollo — Proyecto NRadio
 
-**Fecha de cierre de versión estable (v1.5):** 28 de diciembre de 2026  
-**Dispositivos de validación:** Android Emulator (API 35/37) y Xiaomi Mi 10 (MIUI / HyperOS)
+**Última actualización:** 28 de diciembre de 2026 (21:25 CET)  
+**Versión estable actual:** `v3.5` (`versionCode = 22`)  
+**Repositorio:** `https://github.com`  
+**Dispositivos validados:** Emulador Pixel 4 (API 34) y Xiaomi Mi 10 (MIUI / HyperOS)
 
-## Hitos Técnicos y Resolución de Incidencias
+---
 
-### 1. Arquitectura Modulith y Gradle 9.6 / AGP 9.5
-* Estructuración en 6 módulos aislados con inyección de dependencias **Hilt + KSP**.
-* Resolución del conflicto `com.android.library is already on the classpath` declarando plugins con `apply false` en el `build.gradle.kts` raíz.
-* Estandarización de escritura de archivos en UTF-8 sin BOM (`[System.Text.UTF8Encoding]::new($false)`) para evitar errores `\ufeff` en `gradle/libs.versions.toml`.
+## Estado Actual al Cierre de Sesión (v3.5)
 
-### 2. Blindaje de Seguridad y Servicio de Audio en Segundo Plano
-* Implementación de `CallerSecurityValidator` con verificación de huella **SHA-256** y UID en `MediaSession.Callback.onConnect()` para bloquear comandos de terceros.
-* Conexión diferida al servicio de audio y solicitud explícita de `POST_NOTIFICATIONS` para evitar bloqueos de arranque en segundo plano en Xiaomi MIUI / HyperOS.
+### Lo que ya está terminado y funcionando
+1. **Arquitectura Modulith (6 módulos):** `:app`, `:core:domain`, `:core:network`, `:core:database`, `:core:audio` y `:feature:player` desacoplados con Hilt + KSP.
+2. **Sintonizador Dual AM / FM con Dial Analógico `Canvas`:**
+   * Escala graduada en tiempo real para **FM (87.5 – 108.0 MHz)** y **AM / Onda Media (530 – 1700 kHz)** con aguja roja, indicador LED `FM STEREO / AM MONO` y vibración háptica.
+   * **Barrido Automático (`◀ SCAN` / `SCAN ▶`):** Recorre el dial animando la aguja y sintoniza automáticamente la siguiente emisora disponible en la banda activa.
+3. **Catálogo JSON Nativo + Sincronización Remota + Autorreparación:**
+   * Lectura mediante `org.json.JSONArray` (inmune a ofuscación R8) desde `app/src/main/assets/emisoras_default.json` (18 cadenas FM + 14 cadenas AM/OM verificadas).
+   * Sincronización en caliente desde `https://githubusercontent.com`.
+   * Sistema de autorreparación automática (*Self-Healing*): si un stream devuelve error, consulta Radio Browser API en tiempo real y sintoniza un enlace alternativo activo.
+4. **Audio Avanzado, Ecualizador DSP y Android Auto:**
+   * Motor híbrido Media3 (`HlsMediaSource` para `.m3u8` + `DefaultMediaSourceFactory` para MP3/AAC) sobre `OkHttpDataSource`.
+   * `EcualizadorHardware` (5 bandas + Bass Boost) con selector visual en cabecera (*Plana, Voz, Música, Graves, Rock*).
+   * `RadioPlaybackService` convertido a `MediaLibraryService` compatible con **Android Auto** (carpetas *Favoritas*, *Banda FM* y *Banda AM*).
+   * Liberación limpia `onTaskRemoved()` para permitir actualizaciones de APK sin reiniciar el Xiaomi Mi 10.
+5. **Interfaz Optimizada y CI/CD Local:**
+   * Cabecera limpia con icono vectorial de lupa (`Canvas`) desplegable, selector de País y Comunidad/Provincia, cabecera fija y scroll independiente únicamente sobre la lista de emisoras.
+   * Script `deploy.ps1` que compila Debug + Release, genera `NRadio-vX.Y.apk` y hace `git push` automático solo si `BUILD SUCCESSFUL`.
 
-### 3. Diagnóstico en Dispositivo Real y Optimización R8
-* Creación de `CrashActivity` en proceso aislado (`:crash`) para visualizar excepciones en pantalla en dispositivos físicos.
-* Resolución de `IllegalAccessError` en Xiaomi Mi 10 eliminando `packageScope` experimental sobre `kotlin.**` y protegiendo Kotlin/Coroutines/Media3 en `proguard-rules.pro`.
-* Eliminación de claves estáticas duplicadas en `LazyRow`/`LazyColumn` de Compose.
+---
 
-### 4. Motor Híbrido (HLS + MP3/AAC) y Actualización de CDNs (28/12/2026)
-* Integración de `OkHttpDataSource.Factory` y fábrica personalizada `HlsMediaSource` en `ExoPlayer`.
-* Actualización de servidores oficiales de RTVE / RNE al dominio activo **`rtvelivestream.rtve.es/rtvesec/rne/rne_rX_main.m3u8`**, logrando reproducción simultánea en emulador y Xiaomi Mi 10.
+## Punto Exacto donde Retomar Mañana
+* **Afinado del filtro por Comunidades / Provincias:**
+  * *Diagnóstico:* En `EmisorasRepositoryImpl.kt`, aunque ya se filtra localmente por palabras clave de comunidad sobre 160 emisoras de España, algunas emisoras nacionales de Radio Browser (que no incluyen el nombre de la ciudad en su título o etiqueta `state`) o emisoras de comunidades específicas necesitan un mapeo más preciso y evitar duplicados entre emisoras locales y remotas.
+  * *Siguiente paso al retomar:* Refinar `EmisorasRepositoryImpl.kt` para separar limpiamente **Emisoras Nacionales** vs **Emisoras Autonómicas/Locales** por comunidad y mostrar el contador de emisoras encontradas junto al filtro.
+
+---
 
 ## Historial de Versiones
-* **v1.0:** Base modular y lista inicial de emisoras.
-* **v1.1 – v1.2:** Firma RSA-2048 (`v1+v2`), Room Database (Favoritas y Presintonías), Dial FM y Sleep Timer.
-* **v1.3:** Ajuste de reglas R8/ProGuard para Xiaomi Mi 10.
-* **v1.4:** Motor `OkHttpDataSource` y soporte HLS explícito.
-* **v1.5:** Actualización definitiva de CDNs de RTVE (`rtvelivestream.rtve.es`) y validación final.
+* **v1.0 – v1.5:** Base Modulith, seguridad SHA-256, firma RSA-2048, Room, CDNs de RTVE (`rtvelivestream.rtve.es`).
+* **v2.0 – v2.4:** Dial analógico `Canvas` AM/FM, icono adaptativo propio, catálogo JSON, autorreparación de streams y script `deploy.ps1`.
+* **v2.5 – v2.8:** Ecualizador Hardware DSP (5 bandas + Bass Boost), soporte Android Auto (`MediaLibraryService`), sincronización remota GitHub Raw y menú `EQ` en barra superior.
+* **v2.9 – v3.1:** Parser JSON nativo inmune a R8, scroll independiente de lista, ampliación a 14 emisoras AM/OM y `onTaskRemoved` para MIUI.
+* **v3.2 – v3.5:** Eliminación de presintonías redundantes, icono vectorial de lupa en cabecera, botones visibles `◀ SCAN` / `SCAN ▶` y filtro geográfico por País y Comunidad.

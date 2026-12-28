@@ -1,24 +1,22 @@
-# Informe Técnico de Arquitectura y Seguridad — NRadio
+# Informe Técnico de Arquitectura y Seguridad — NRadio (v3.5)
 
-**Proyecto:** `es.jlrn.miradio` (NRadio v1.5)  
+**Proyecto:** `es.jlrn.miradio` (NRadio v3.5)  
 **Fecha:** 28 de diciembre de 2026  
-**Stack Tecnológico:** Kotlin 2.2, Jetpack Compose (Material 3), Media3 (ExoPlayer + MediaSession), Hilt (Dagger + KSP), Retrofit 2, OkHttp 4, Room SQLite.
+**Stack:** Kotlin 2.2, Jetpack Compose (Material 3), Media3 (`ExoPlayer` + `MediaLibraryService`), Hilt + KSP, Retrofit 2, OkHttp 4, Room SQLite.
 
-## 1. Diseño Arquitectónico (Modulith Desacoplado)
-* **`:core:domain`:** Entidades de negocio inmutables (`Emisora`, `EstadoReproduccion`) y contratos (`EmisorasRepository`, `FavoritosRepository`, `RadioAudioController`) sin dependencias externas.
-* **`:core:network`:** Implementación `internal` de `EmisorasRepositoryImpl` con catálogo curado y consultas sobre `Dispatchers.IO` a Radio Browser API.
-* **`:core:database`:** Persistencia local `RadioDatabase` (Room) con tablas `favoritos` y `presintonias` (`1..6`) expuestas vía `Flow`.
-* **`:core:audio`:** `RadioPlaybackService` (`MediaSessionService`) con `MediaSource.Factory` híbrido (`HlsMediaSource` para `.m3u8` + `DefaultMediaSourceFactory` para MP3/AAC) sobre `OkHttpDataSource` y gestión automática de `AudioFocus`.
-* **`:feature:player`:** Patrón MVVM reactivo (`RadioPlayerViewModel` + `StateFlow`) desacoplado de las implementaciones de datos y audio.
+---
 
-## 2. Matriz de Seguridad Implementada
-* **IPC / MediaSession:** `CallerSecurityValidator` verifica certificado SHA-256 y UID del llamante en `onConnect()`.
-* **Almacenamiento:** `android:allowBackup="false"` bloquea extracción de datos locales vía ADB.
-* **Red:** `network_security_config.xml` confía solo en certificados raíz del sistema (`system`), evitando ataques MITM con certificados de usuario.
-* **Binario:** Firma RSA-2048 (`v1 + v2`) y minificación/ofuscación R8 en `NRadio-v1.5.apk`.
-* **Resiliencia:** Proceso aislado `:crash` (`CrashActivity`) para captura segura de fallos no controlados.
+## 1. Arquitectura Modulith
+* **`:core:domain`:** Modelos inmutables (`Emisora`, `BandaRadio`, `EstadoReproduccion`, `PerfilEcualizador`) e interfaces (`EmisorasRepository`, `FavoritosRepository`, `RadioAudioController`) sin dependencias de plataforma.
+* **`:core:network`:** `EmisorasRepositoryImpl` con parser nativo `org.json.JSONArray` (inmune a R8), sincronización remota en caliente desde GitHub Raw JSON y consulta dinámica a Radio Browser API por país y zona.
+* **`:core:database`:** Base de datos `RadioDatabase` (Room) para persistencia reactiva (`Flow`) de emisoras favoritas.
+* **`:core:audio`:**
+  * `RadioPlaybackService` (`MediaLibraryService`) con árbol de navegación para **Android Auto** (*Favoritas*, *Banda FM*, *Banda AM*) y liberación automática en `onTaskRemoved()`.
+  * `MediaSource.Factory` híbrido (`HlsMediaSource` + `DefaultMediaSourceFactory`) respaldado por `OkHttpDataSource`.
+  * `EcualizadorHardware` (`Equalizer` de 5 bandas + `BassBoost`) vinculado dinámicamente al `audioSessionId` de ExoPlayer.
+* **`:feature:player`:** Interfaz Compose reactiva (`RadioPlayerViewModel` + `StateFlow`) con dial analógico `Canvas`, barrido automático `SCAN`, buscador desplegable con icono vectorial y scroll aislado en lista.
 
-## 3. Evolución Futura Recomendada
-* **Android Auto:** Migrar `RadioPlaybackService` a `MediaLibraryService` para navegar por Favoritas y Presintonías desde el coche.
-* **Ecualizador:** Integrar `android.media.audiofx.Equalizer` vinculado al `audioSessionId` de ExoPlayer.
-* **Identidad Visual:** Diseñar icono adaptativo vectorial personalizado (`ic_launcher`) para NRadio.
+## 2. Seguridad y Despliegue
+* **Control de Acceso IPC:** `CallerSecurityValidator` verifica huella **SHA-256** y UID en `MediaLibrarySession.Callback.onConnect()`.
+* **Protección de Datos y Red:** `android:allowBackup="false"`, `network_security_config.xml` limitado a certificados raíz del sistema (`system`) y firma RSA-2048 (`v1 + v2`) con minificación R8.
+* **Automatización (`deploy.ps1`):** Compilación verificada (`installDebug` + `assembleRelease`), empaquetado versionado `NRadio-vX.Y.apk` y publicación automática en GitHub únicamente tras `BUILD SUCCESSFUL`.
