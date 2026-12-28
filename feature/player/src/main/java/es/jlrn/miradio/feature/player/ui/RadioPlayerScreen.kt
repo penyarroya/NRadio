@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import es.jlrn.miradio.core.domain.model.Emisora
 import es.jlrn.miradio.core.domain.model.EstadoReproduccion
+import es.jlrn.miradio.core.domain.model.PerfilEcualizador
 import es.jlrn.miradio.feature.player.viewmodel.RadioPlayerViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,6 +30,8 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val frecuenciaDial by viewModel.frecuenciaDial.collectAsState()
     val presintonias by viewModel.presintonias.collectAsState()
     val minutosApagado by viewModel.minutosApagado.collectAsState()
+    val perfilEq by viewModel.perfilEcualizador.collectAsState()
+    var mostrarMenuEq by remember { mutableStateOf(false) }
     var mostrarMenuTimer by remember { mutableStateOf(false) }
 
     val categorias = listOf("Todas", "Favoritas", "Generalista", "Noticias", "Música", "Rock", "Cultura")
@@ -38,6 +41,19 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
             TopAppBar(
                 title = { Text("NRadio", fontWeight = FontWeight.ExtraBold) },
                 actions = {
+                    Box {
+                        TextButton(onClick = { mostrarMenuEq = true }) {
+                            Text("EQ: ${perfilEq.name}")
+                        }
+                        DropdownMenu(expanded = mostrarMenuEq, onDismissRequest = { mostrarMenuEq = false }) {
+                            PerfilEcualizador.entries.forEach { perfil ->
+                                DropdownMenuItem(
+                                    text = { Text(perfil.name) },
+                                    onClick = { viewModel.cambiarPerfilEcualizador(perfil); mostrarMenuEq = false }
+                                )
+                            }
+                        }
+                    }
                     Box {
                         TextButton(onClick = { mostrarMenuTimer = true }) {
                             Text(if (minutosApagado != null) "Apagado: ${minutosApagado}m" else "Temporizador")

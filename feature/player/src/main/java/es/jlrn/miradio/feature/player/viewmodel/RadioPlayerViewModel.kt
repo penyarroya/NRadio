@@ -7,6 +7,7 @@ import es.jlrn.miradio.core.domain.audio.RadioAudioController
 import es.jlrn.miradio.core.domain.model.BandaRadio
 import es.jlrn.miradio.core.domain.model.Emisora
 import es.jlrn.miradio.core.domain.model.EstadoReproduccion
+import es.jlrn.miradio.core.domain.model.PerfilEcualizador
 import es.jlrn.miradio.core.domain.repository.EmisorasRepository
 import es.jlrn.miradio.core.domain.repository.FavoritosRepository
 import kotlinx.coroutines.Job
@@ -24,6 +25,7 @@ class RadioPlayerViewModel @Inject constructor(
 ) : ViewModel() {
 
     val estadoReproduccion: StateFlow<EstadoReproduccion> = audioController.estado
+    val perfilEcualizador: StateFlow<PerfilEcualizador> = audioController.perfilEcualizador
 
     private val _todasEmisoras = MutableStateFlow<List<Emisora>>(emptyList())
     private val _busqueda = MutableStateFlow("")
@@ -170,6 +172,7 @@ class RadioPlayerViewModel @Inject constructor(
         }
     }
 
+    fun cambiarPerfilEcualizador(perfil: PerfilEcualizador) = audioController.aplicarPerfilEcualizador(perfil)
     fun alternarPlayPause() = audioController.alternarPlayPause()
     fun detener() = audioController.detener()
 }
