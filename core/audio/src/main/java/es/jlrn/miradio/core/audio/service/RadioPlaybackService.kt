@@ -173,6 +173,14 @@ class RadioPlaybackService : MediaLibraryService() {
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = mediaLibrarySession
 
+    override fun onTaskRemoved(rootIntent: android.content.Intent?) {
+        val player = mediaLibrarySession?.player
+        if (player == null || !player.playWhenReady) {
+            stopSelf()
+        }
+        super.onTaskRemoved(rootIntent)
+    }
+
     override fun onDestroy() {
         equalizerManager.liberar()
         serviceScope.cancel()
