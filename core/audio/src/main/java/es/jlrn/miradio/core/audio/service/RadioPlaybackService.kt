@@ -135,7 +135,7 @@ class RadioPlaybackService : MediaLibraryService() {
             ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = serviceScope.future {
                 val items = when (parentId) {
                     "root" -> listOf(
-                        crearCarpeta("cat_presintonias", "Presintonías (1-6)"),
+                        
                         crearCarpeta("cat_favoritas", "Favoritas"),
                         crearCarpeta("cat_fm", "Banda FM (MHz)"),
                         crearCarpeta("cat_am", "Banda AM / Onda Media")
