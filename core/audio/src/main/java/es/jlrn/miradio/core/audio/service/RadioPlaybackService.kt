@@ -60,8 +60,8 @@ class RadioPlaybackService : MediaLibraryService() {
         val dataSourceFactory = OkHttpDataSource.Factory(okHttpClient)
             .setUserAgent("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36")
 
-        val defaultFactory = DefaultMediaSourceFactory(dataSourceFactory)
-        val hlsFactory = HlsMediaSource.Factory(dataSourceFactory).setAllowChunklessPreparation(true)
+        val defaultFactory = DefaultMediaSourceFactory(DefaultDataSource.Factory(this, dataSourceFactory))
+        val hlsFactory = HlsMediaSource.Factory(DefaultDataSource.Factory(this, dataSourceFactory)).setAllowChunklessPreparation(true)
 
         val customFactory = object : MediaSource.Factory {
             override fun setDrmSessionManagerProvider(p: androidx.media3.exoplayer.drm.DrmSessionManagerProvider) = this

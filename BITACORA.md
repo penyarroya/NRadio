@@ -69,3 +69,8 @@
 ## Soporte Universal URI content:// y ile:// (5.1 · 29/12/2026)
 * **Reproducción Local de Grabaciones:** Incorporación de DefaultDataSource.Factory envolviendo OkHttpDataSource en RadioPlaybackService para reproducir tanto flujos remotos http/https (HLS/MP3) como archivos grabados localmente vía MediaStore (content://).
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.1.apk (ersionCode = 35).
+---
+
+## Contenedor MPEG-TS (.ts) para Grabaciones HLS y DefaultDataSource Verificado (5.2 · 29/12/2026)
+* **Compatibilidad Total de Grabación y Reproducción:** Las emisoras HLS (.m3u8) se guardan como .ts (udio/mp2t) y RadioPlaybackService usa DefaultDataSource.Factory para decodificar esquemas content:// y ile:// con ExoPlayer.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.2.apk (ersionCode = 36).

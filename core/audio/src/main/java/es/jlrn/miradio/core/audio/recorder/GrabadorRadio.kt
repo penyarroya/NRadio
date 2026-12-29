@@ -56,11 +56,21 @@ class GrabadorRadio @Inject constructor(
         jobGrabacion = scope.launch {
             val limpio = emisora.nombre.replace(Regex("[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑ_-]"), "_").take(24)
             val fecha = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.getDefault()).format(Date())
-            val ext = if (emisora.streamUrl.contains(".mp3", true)) "mp3" else "aac"
+            val esHls = emisora.streamUrl.contains(".m3u8", true)
+            val ext = when {
+                esHls -> "ts"
+                emisora.streamUrl.contains(".mp3", true) -> "mp3"
+                else -> "aac"
+            }
+            val mime = when (ext) {
+                "ts" -> "audio/mp2t"
+                "mp3" -> "audio/mpeg"
+                else -> "audio/aac"
+            }
             val nombreArchivo = "${limpio}_$fecha.$ext"
 
             try {
-                val outputStream = abrirSalidaMediaStore(nombreArchivo, if (ext == "mp3") "audio/mpeg" else "audio/aac")
+                val outputStream = abrirSalidaMediaStore(nombreArchivo, mime)
                 outputStream?.use { out ->
                     if (emisora.streamUrl.contains(".m3u8", true)) {
                         grabarHls(emisora.streamUrl, out)
