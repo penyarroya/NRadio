@@ -89,3 +89,8 @@
 ## Validación Multi-Esquema (http, ile, content) (5.5 · 29/12/2026)
 * **Reproducción de Grabaciones Locales:** Actualizada la validación de esquema en RadioAudioControllerImpl para aceptar ile:// y content:// además de http/https, eliminando el error URL no válida al reproducir grabaciones.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.5.apk (ersionCode = 39).
+---
+
+## UX Contextual en Reproducción de Grabaciones (5.6 · 29/12/2026)
+* **Interfaz Limpia:** Ocultación automática del botón ● REC al reproducir archivos grabados locales y eliminación instantánea en UI al pulsar 🗑.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.6.apk (ersionCode = 40).

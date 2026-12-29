@@ -210,11 +210,22 @@ class RadioPlayerViewModel @Inject constructor(
         _categoriaSeleccionada.value = categoria
         if (categoria == "Grabaciones") recargarGrabaciones()
     }
-    fun recargarGrabaciones() { _grabaciones.value = audioController.obtenerGrabaciones() }
+
+    fun recargarGrabaciones() {
+        _grabaciones.value = audioController.obtenerGrabaciones()
+    }
+
     fun eliminarGrabacion(emisora: Emisora) {
-        if (estadoReproduccion.value.let { it is EstadoReproduccion.Reproduciendo && it.emisora.id == emisora.id }) detener()
+        val activaId = when (val st = estadoReproduccion.value) {
+            is EstadoReproduccion.Cargando -> st.emisora?.id
+            is EstadoReproduccion.Reproduciendo -> st.emisora?.id
+            is EstadoReproduccion.Pausado -> st.emisora?.id
+            is EstadoReproduccion.Error -> st.emisora?.id
+            else -> null
+        }
+        if (activaId == emisora.id) detener()
+        _grabaciones.value = _grabaciones.value.filterNot { it.id == emisora.id }
         audioController.eliminarGrabacion(emisora)
-        recargarGrabaciones()
     }
 
     fun moverDial(nuevaFreq: Float) {
@@ -232,10 +243,14 @@ class RadioPlayerViewModel @Inject constructor(
         _bandaSeleccionada.value = emisora.banda
         _frecuenciaDial.value = emisora.frecuenciaNumerica
         audioController.sintonizar(emisora)
-        if (!emisora.id.startsWith("rec_")) { viewModelScope.launch { favoritosRepo.registrarReciente(emisora) } }
+        if (!emisora.id.startsWith("rec_")) {
+            viewModelScope.launch { favoritosRepo.registrarReciente(emisora) }
+        }
     }
 
-    fun alternarFavorito(emisora: Emisora) { viewModelScope.launch { favoritosRepo.alternarFavorito(emisora) } }
+    fun alternarFavorito(emisora: Emisora) {
+        viewModelScope.launch { favoritosRepo.alternarFavorito(emisora) }
+    }
 
     fun programarApagado(minutos: Int?) {
         jobTimer?.cancel()

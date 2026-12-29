@@ -242,23 +242,27 @@ private fun ReproductorInferior(
     onStop: () -> Unit
 ) {
     val emisora = estado.emisoraActiva() ?: return
+    val esGrabacionLocal = emisora.id.startsWith("rec_")
+
     Surface(tonalElevation = 8.dp, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            IconButton(onClick = onToggleFav) {
-                Text(
-                    text = if (esFavorita) "♥" else "♡",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = if (esFavorita) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            if (!esGrabacionLocal) {
+                IconButton(onClick = onToggleFav) {
+                    Text(
+                        text = if (esFavorita) "♥" else "♡",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = if (esFavorita) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             Column(modifier = Modifier.weight(1f).padding(end = 6.dp)) {
                 val sub = when (estado) {
-                    is EstadoReproduccion.Cargando -> "Sintonizando señal..."
-                    is EstadoReproduccion.Reproduciendo -> "EN DIRECTO • " + emisora.frecuencia
+                    is EstadoReproduccion.Cargando -> "Cargando audio..."
+                    is EstadoReproduccion.Reproduciendo -> (if (esGrabacionLocal) "GRABACIÓN • " else "EN DIRECTO • ") + emisora.frecuencia
                     is EstadoReproduccion.Pausado -> "PAUSADO • " + emisora.frecuencia
                     is EstadoReproduccion.Error -> estado.mensaje
                     else -> ""
@@ -270,18 +274,20 @@ private fun ReproductorInferior(
                 if (estado is EstadoReproduccion.Cargando) {
                     CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
                 } else {
-                    val mins = segundosGrabacion / 60
-                    val segs = segundosGrabacion % 60
-                    val tiempoRec = String.format(java.util.Locale.US, "%02d:%02d", mins, segs)
-                    Button(
-                        onClick = onToggleRec,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (grabando) Color(0xFFD32F2F) else MaterialTheme.colorScheme.secondaryContainer,
-                            contentColor = if (grabando) Color.White else MaterialTheme.colorScheme.onSecondaryContainer
-                        ),
-                        contentPadding = PaddingValues(horizontal = 10.dp)
-                    ) {
-                        Text(if (grabando) "■ $tiempoRec" else "● REC", fontWeight = FontWeight.Bold)
+                    if (!esGrabacionLocal) {
+                        val mins = segundosGrabacion / 60
+                        val segs = segundosGrabacion % 60
+                        val tiempoRec = String.format(java.util.Locale.US, "%02d:%02d", mins, segs)
+                        Button(
+                            onClick = onToggleRec,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (grabando) Color(0xFFD32F2F) else MaterialTheme.colorScheme.secondaryContainer,
+                                contentColor = if (grabando) Color.White else MaterialTheme.colorScheme.onSecondaryContainer
+                            ),
+                            contentPadding = PaddingValues(horizontal = 10.dp)
+                        ) {
+                            Text(if (grabando) "■ $tiempoRec" else "● REC", fontWeight = FontWeight.Bold)
+                        }
                     }
                     Button(onClick = onPlayPause, contentPadding = PaddingValues(horizontal = 10.dp)) {
                         Text(if (estado is EstadoReproduccion.Reproduciendo) "Pausa" else "Play")
