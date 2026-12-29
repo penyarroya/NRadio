@@ -48,3 +48,9 @@
 * **Reconstrucción de Documentación Técnica:** Redacción exhaustiva de `README.md`, `INFORMETECNICO.md` (desglose de los 6 módulos Modulith, motor híbrido Media3 HLS/MP3, DSP, Android Auto, seguridad SHA-256 + R8 y mapa territorial de 19 Autonomías / 52 Provincias) y `BITACORA.md` completa.
 * **Verificación de Producción:** Artefacto final `app/build/outputs/apk/release/NRadio-v4.7.apk` (`versionCode = 31`) validado en dispositivo físico Xiaomi Mi 10 (MIUI/HyperOS) con apagado limpio de proceso en `⏻ OFF`, favoritos globales persistentes y candado anti-toques.
 * **Estado del Repositorio:** Rama `main` sincronizada al 100% en `penyarroya/NRadio`.
+---
+
+## Sesión de Mejora Continua (`v4.8` · 29/12/2026)
+* **Historial de Escuchas (`Recientes`):** Incorporación de la pestaña **Recientes** en la barra de categorías con persistencia local en `historial_recientes.json` (límite rotativo FIFO de las últimas 15 emisoras únicas sin duplicados).
+* **Memoria de Última Emisora:** Al abrir NRadio, el dial analógico se posiciona automáticamente en la frecuencia y banda (FM/AM) de la última emisora escuchada, lista para arrancar con un toque en `⏻ ON` o `Play`.
+* **Artefacto Release:** `app/build/outputs/apk/release/NRadio-v4.8.apk` (`versionCode = 32`).
