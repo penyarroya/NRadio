@@ -1,10 +1,8 @@
 package es.jlrn.miradio.core.audio.recorder
 
-import android.content.ContentValues
 import android.content.Context
-import android.os.Build
+import android.net.Uri
 import android.os.Environment
-import android.provider.MediaStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.jlrn.miradio.core.domain.model.Emisora
 import kotlinx.coroutines.*
@@ -15,6 +13,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.FileOutputStream
+import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -35,6 +34,11 @@ class GrabadorRadio @Inject constructor(
 
     private val _segundosGrabacion = MutableStateFlow(0)
     val segundosGrabacion: StateFlow<Int> = _segundosGrabacion.asStateFlow()
+
+    private fun carpetaGrabaciones(): File {
+        val base = context.getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: context.filesDir
+        return File(base, "NRadio").apply { mkdirs() }
+    }
 
     fun alternarGrabacion(emisora: Emisora?) {
         if (_grabando.value) detenerGrabacion()
@@ -62,21 +66,12 @@ class GrabadorRadio @Inject constructor(
                 emisora.streamUrl.contains(".mp3", true) -> "mp3"
                 else -> "aac"
             }
-            val mime = when (ext) {
-                "ts" -> "audio/mp2t"
-                "mp3" -> "audio/mpeg"
-                else -> "audio/aac"
-            }
-            val nombreArchivo = "${limpio}_$fecha.$ext"
+            val archivo = File(carpetaGrabaciones(), "${limpio}_$fecha.$ext")
 
             try {
-                val outputStream = abrirSalidaMediaStore(nombreArchivo, mime)
-                outputStream?.use { out ->
-                    if (emisora.streamUrl.contains(".m3u8", true)) {
-                        grabarHls(emisora.streamUrl, out)
-                    } else {
-                        grabarStreamDirecto(emisora.streamUrl, out)
-                    }
+                FileOutputStream(archivo).use { out ->
+                    if (esHls) grabarHls(emisora.streamUrl, out)
+                    else grabarStreamDirecto(emisora.streamUrl, out)
                 }
             } catch (_: Exception) {
             } finally {
@@ -95,7 +90,31 @@ class GrabadorRadio @Inject constructor(
         _segundosGrabacion.value = 0
     }
 
-    private fun grabarStreamDirecto(url: String, out: java.io.OutputStream) {
+    fun listarGrabaciones(): List<Emisora> {
+        val archivos = carpetaGrabaciones().listFiles()?.filter { it.isFile && it.length() > 0L } ?: return emptyList()
+        return archivos.sortedByDescending { it.lastModified() }.map { f ->
+            val tamKb = (f.length() / 1024L).coerceAtLeast(1L)
+            Emisora(
+                id = "rec_${f.name}",
+                frecuencia = "${tamKb} KB",
+                nombre = f.nameWithoutExtension,
+                streamUrl = Uri.fromFile(f).toString(),
+                genero = "Grabación local",
+                provincia = "Archivo"
+            )
+        }
+    }
+
+    fun eliminarGrabacion(emisora: Emisora) {
+        try {
+            val uri = Uri.parse(emisora.streamUrl)
+            if (uri.scheme == "file" && uri.path != null) {
+                File(uri.path!!).delete()
+            }
+        } catch (_: Exception) { }
+    }
+
+    private fun grabarStreamDirecto(url: String, out: OutputStream) {
         val req = Request.Builder().url(url).header("User-Agent", "Mozilla/5.0").build()
         okHttpClient.newCall(req).execute().use { resp ->
             val input = resp.body?.byteStream() ?: return
@@ -109,7 +128,7 @@ class GrabadorRadio @Inject constructor(
         }
     }
 
-    private suspend fun grabarHls(masterUrl: String, out: java.io.OutputStream) {
+    private suspend fun grabarHls(masterUrl: String, out: OutputStream) {
         val descargados = HashSet<String>()
         var playlistUrl = masterUrl
         while (_grabando.value) {
@@ -145,89 +164,4 @@ class GrabadorRadio @Inject constructor(
         val req = Request.Builder().url(url).build()
         okHttpClient.newCall(req).execute().use { if (it.isSuccessful) it.body?.string() else null }
     } catch (_: Exception) { null }
-
-    private fun abrirSalidaMediaStore(nombreArchivo: String, mime: String): java.io.OutputStream? {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val values = ContentValues().apply {
-                put(MediaStore.Audio.Media.DISPLAY_NAME, nombreArchivo)
-                put(MediaStore.Audio.Media.MIME_TYPE, mime)
-                put(MediaStore.Audio.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MUSIC}/NRadio")
-            }
-            val uri = context.contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
-            uri?.let { context.contentResolver.openOutputStream(it) }
-        } else {
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "NRadio").apply { mkdirs() }
-            FileOutputStream(File(dir, nombreArchivo))
-        }
-    }
-    fun listarGrabaciones(): List<Emisora> {
-        val resultado = mutableListOf<Emisora>()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val proyeccion = arrayOf(
-                MediaStore.Audio.Media._ID,
-                MediaStore.Audio.Media.DISPLAY_NAME,
-                MediaStore.Audio.Media.SIZE,
-                MediaStore.Audio.Media.DATE_ADDED
-            )
-            val seleccion = "${MediaStore.Audio.Media.RELATIVE_PATH} LIKE ?"
-            val args = arrayOf("%NRadio%")
-            val orden = "${MediaStore.Audio.Media.DATE_ADDED} DESC"
-            try {
-                context.contentResolver.query(
-                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                    proyeccion,
-                    seleccion,
-                    args,
-                    orden
-                )?.use { cursor ->
-                    val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
-                    val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
-                    val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
-                    while (cursor.moveToNext()) {
-                        val id = cursor.getLong(idCol)
-                        val nombreArchivo = cursor.getString(nameCol) ?: "Grabacion"
-                        val tamKb = (cursor.getLong(sizeCol) / 1024L).coerceAtLeast(1L)
-                        val contentUri = android.content.ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id).toString()
-                        val nombreLimpio = nombreArchivo.substringBeforeLast(".")
-                        resultado.add(
-                            Emisora(
-                                id = "rec_$id",
-                                frecuencia = "${tamKb} KB",
-                                nombre = nombreLimpio,
-                                streamUrl = contentUri,
-                                genero = "Grabación local",
-                                provincia = "Archivo"
-                            )
-                        )
-                    }
-                }
-            } catch (_: Exception) { }
-        } else {
-            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "NRadio")
-            dir.listFiles()?.sortedByDescending { it.lastModified() }?.forEach { f ->
-                resultado.add(
-                    Emisora(
-                        id = "rec_${f.name}",
-                        frecuencia = "${(f.length() / 1024L).coerceAtLeast(1L)} KB",
-                        nombre = f.nameWithoutExtension,
-                        streamUrl = android.net.Uri.fromFile(f).toString(),
-                        genero = "Grabación local",
-                        provincia = "Archivo"
-                    )
-                )
-            }
-        }
-        return resultado
-    }
-
-    fun eliminarGrabacion(emisora: Emisora) {
-        try {
-            val uri = android.net.Uri.parse(emisora.streamUrl)
-            if (uri.scheme == "content") {
-                context.contentResolver.delete(uri, null, null)
-            } else if (uri.scheme == "file" && uri.path != null) {
-                File(uri.path!!).delete()
-            }
-        } catch (_: Exception) { }
-    }
 }
