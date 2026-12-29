@@ -93,9 +93,25 @@ internal fun PanelAjustesContenido(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Configuración del Receptor", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            Button(onClick = onCerrar, shape = RoundedCornerShape(50), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) { Text("✓ Listo", fontWeight = FontWeight.Bold) }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Ajustes del Receptor",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.weight(1f)
+            )
+            Button(
+                onClick = onCerrar,
+                shape = RoundedCornerShape(50),
+                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 2.dp),
+                modifier = Modifier.height(34.dp)
+            ) {
+                Text("Listo", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+            }
         }
 
         Text("ZONA DE RECEPCIÓN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
