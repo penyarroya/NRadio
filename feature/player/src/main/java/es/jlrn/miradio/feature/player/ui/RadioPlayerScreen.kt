@@ -40,46 +40,44 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val provSel by viewModel.provinciaSeleccionada.collectAsState()
     val radioEncendida by viewModel.radioEncendida.collectAsState()
     val auricularesConectados by viewModel.auricularesConectados.collectAsState()
-    val autoPlayAur by viewModel.autoPlayAuriculares.collectAsState()
 
-    var enPortadaConfig by remember { mutableStateOf(true) }
+    var mostrarAjustes by remember { mutableStateOf(false) }
     var mostrarBuscador by remember { mutableStateOf(false) }
 
-    if (enPortadaConfig) {
-        PantallaInicioConfig(
-            paisSel = paisSel,
-            comunidadSel = comSel,
-            provinciaSel = provSel,
-            perfilEq = perfilEq,
-            minutosApagado = minutosApagado,
-            auricularesConectados = auricularesConectados,
-            autoPlayAuriculares = autoPlayAur,
-            totalEmisoras = emisoras.size,
-            onSelectPais = viewModel::seleccionarPais,
-            onSelectComunidad = viewModel::seleccionarComunidad,
-            onSelectProvincia = viewModel::seleccionarProvincia,
-            onSelectEq = viewModel::cambiarPerfilEcualizador,
-            onSelectTimer = viewModel::programarApagado,
-            onToggleAutoPlayAuriculares = viewModel::setAutoPlayAuriculares,
-            onEntrarRadio = { enPortadaConfig = false }
-        )
-        return
-    }
-
     val categorias = listOf("Todas", "Favoritas", "Generalista", "Noticias", "Música", "Rock", "Cultura")
+
+    if (mostrarAjustes) {
+        ModalBottomSheet(onDismissRequest = { mostrarAjustes = false }) {
+            PanelAjustesContenido(
+                paisSel = paisSel,
+                comunidadSel = comSel,
+                provinciaSel = provSel,
+                perfilEq = perfilEq,
+                minutosApagado = minutosApagado,
+                onSelectPais = viewModel::seleccionarPais,
+                onSelectComunidad = viewModel::seleccionarComunidad,
+                onSelectProvincia = viewModel::seleccionarProvincia,
+                onSelectEq = viewModel::cambiarPerfilEcualizador,
+                onSelectTimer = viewModel::programarApagado,
+                onCerrar = { mostrarAjustes = false }
+            )
+        }
+    }
 
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text("NRadio", fontWeight = FontWeight.ExtraBold)
-                        val subZona = if (paisSel != "ES") paisSel else if (provSel != "Todas") provSel else comSel
-                        Text(subZona, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Column {
+                            Text("NRadio", fontWeight = FontWeight.ExtraBold)
+                            val subZona = if (paisSel != "ES") paisSel else if (provSel != "Todas") provSel else comSel
+                            Text(subZona, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                        }
+                        if (auricularesConectados) {
+                            IconoAuriculares(color = MaterialTheme.colorScheme.primary)
+                        }
                     }
-                },
-                navigationIcon = {
-                    TextButton(onClick = { enPortadaConfig = true }) { Text("← Ajustes", fontWeight = FontWeight.Bold) }
                 },
                 actions = {
                     IconButton(onClick = { mostrarBuscador = !mostrarBuscador; if (!mostrarBuscador) viewModel.onBusquedaCambio("") }) {
@@ -95,6 +93,9 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                                 drawLine(colorIcono, Offset(c.x + r * 0.7f, c.y + r * 0.7f), Offset(size.width - 2f, size.height - 2f), 4.5f, StrokeCap.Round)
                             }
                         }
+                    }
+                    IconButton(onClick = { mostrarAjustes = true }) {
+                        Text("⚙", style = MaterialTheme.typography.titleLarge)
                     }
                     Button(
                         onClick = viewModel::alternarEncendido,
@@ -157,6 +158,17 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun IconoAuriculares(color: Color) {
+    Canvas(modifier = Modifier.size(18.dp)) {
+        val w = size.width
+        val h = size.height
+        drawArc(color = color, startAngle = 180f, sweepAngle = 180f, useCenter = false, style = Stroke(width = 3f))
+        drawRoundRect(color = color, topLeft = Offset(0f, h * 0.45f), size = androidx.compose.ui.geometry.Size(w * 0.26f, h * 0.45f))
+        drawRoundRect(color = color, topLeft = Offset(w * 0.74f, h * 0.45f), size = androidx.compose.ui.geometry.Size(w * 0.26f, h * 0.45f))
     }
 }
 
