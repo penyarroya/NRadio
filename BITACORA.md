@@ -42,3 +42,9 @@
 * **v2.5 – v2.8:** Ecualizador Hardware DSP (5 bandas + Bass Boost), soporte Android Auto (`MediaLibraryService`), sincronización remota GitHub Raw y menú `EQ` en barra superior.
 * **v2.9 – v3.1:** Parser JSON nativo inmune a R8, scroll independiente de lista, ampliación a 14 emisoras AM/OM y `onTaskRemoved` para MIUI.
 * **v3.2 – v3.5:** Eliminación de presintonías redundantes, icono vectorial de lupa en cabecera, botones visibles `◀ SCAN` / `SCAN ▶` y filtro geográfico por País y Comunidad.
+---
+
+## Sesión de Cierre Documental y Consolidación (`v4.7` · 29/12/2026)
+* **Reconstrucción de Documentación Técnica:** Redacción exhaustiva de `README.md`, `INFORMETECNICO.md` (desglose de los 6 módulos Modulith, motor híbrido Media3 HLS/MP3, DSP, Android Auto, seguridad SHA-256 + R8 y mapa territorial de 19 Autonomías / 52 Provincias) y `BITACORA.md` completa.
+* **Verificación de Producción:** Artefacto final `app/build/outputs/apk/release/NRadio-v4.7.apk` (`versionCode = 31`) validado en dispositivo físico Xiaomi Mi 10 (MIUI/HyperOS) con apagado limpio de proceso en `⏻ OFF`, favoritos globales persistentes y candado anti-toques.
+* **Estado del Repositorio:** Rama `main` sincronizada al 100% en `penyarroya/NRadio`.
