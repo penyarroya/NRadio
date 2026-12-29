@@ -1,8 +1,10 @@
 package es.jlrn.miradio.feature.player.ui
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,11 +28,51 @@ internal fun PanelAjustesContenido(
     onSelectTimer: (Int?) -> Unit,
     onCerrar: () -> Unit
 ) {
-    var menuPais by remember { mutableStateOf(false) }
-    var menuCom by remember { mutableStateOf(false) }
-    var menuProv by remember { mutableStateOf(false) }
+    var dialogoPais by remember { mutableStateOf(false) }
+    var dialogoCom by remember { mutableStateOf(false) }
+    var dialogoProv by remember { mutableStateOf(false) }
 
-    val paises = listOf("ES" to "🇪🇸 España", "FR" to "🇫🇷 Francia", "GB" to "🇬🇧 Reino Unido", "US" to "🇺🇸 EE.UU.", "AR" to "🇦🇷 Argentina", "MX" to "🇲🇽 México")
+    val paises = listOf(
+        "ES" to "🇪🇸 España",
+        "FR" to "🇫🇷 Francia",
+        "GB" to "🇬🇧 Reino Unido",
+        "US" to "🇺🇸 EE.UU.",
+        "AR" to "🇦🇷 Argentina",
+        "MX" to "🇲🇽 México"
+    )
+
+    if (dialogoPais) {
+        DialogoListaSeleccion(
+            titulo = "Seleccionar País",
+            opciones = paises.map { it.second },
+            seleccionada = paises.find { it.first == paisSel }?.second ?: paisSel,
+            onElegir = { elegido ->
+                paises.find { it.second == elegido }?.first?.let { onSelectPais(it) }
+                dialogoPais = false
+            },
+            onCerrar = { dialogoPais = false }
+        )
+    }
+
+    if (dialogoCom) {
+        DialogoListaSeleccion(
+            titulo = "Comunidad Autónoma (19)",
+            opciones = GeografiaEspana.listaComunidades,
+            seleccionada = comunidadSel,
+            onElegir = { onSelectComunidad(it); dialogoCom = false },
+            onCerrar = { dialogoCom = false }
+        )
+    }
+
+    if (dialogoProv) {
+        DialogoListaSeleccion(
+            titulo = "Provincia de $comunidadSel",
+            opciones = GeografiaEspana.provinciasDe(comunidadSel),
+            seleccionada = provinciaSel,
+            onElegir = { onSelectProvincia(it); dialogoProv = false },
+            onCerrar = { dialogoProv = false }
+        )
+    }
 
     Column(
         modifier = Modifier
@@ -45,44 +87,24 @@ internal fun PanelAjustesContenido(
             TextButton(onClick = onCerrar) { Text("Listo", fontWeight = FontWeight.Bold) }
         }
 
-        // 1. Zona Geografica
         Text("ZONA DE RECEPCIÓN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(modifier = Modifier.weight(1f)) {
-                OutlinedButton(onClick = { menuPais = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text(paises.find { it.first == paisSel }?.second ?: paisSel, maxLines = 1)
-                }
-                DropdownMenu(expanded = menuPais, onDismissRequest = { menuPais = false }) {
-                    paises.forEach { (c, n) -> DropdownMenuItem(text = { Text(n) }, onClick = { onSelectPais(c); menuPais = false }) }
-                }
-            }
-            if (paisSel == "ES") {
-                Box(modifier = Modifier.weight(1f)) {
-                    OutlinedButton(onClick = { menuCom = true }, modifier = Modifier.fillMaxWidth()) {
-                        Text("CCAA: $comunidadSel", maxLines = 1)
-                    }
-                    DropdownMenu(expanded = menuCom, onDismissRequest = { menuCom = false }, modifier = Modifier.heightIn(max = 300.dp)) {
-                        GeografiaEspana.listaComunidades.forEach { com ->
-                            DropdownMenuItem(text = { Text(com) }, onClick = { onSelectComunidad(com); menuCom = false })
-                        }
-                    }
-                }
-            }
+
+        OutlinedButton(onClick = { dialogoPais = true }, modifier = Modifier.fillMaxWidth()) {
+            Text("País: ${paises.find { it.first == paisSel }?.second ?: paisSel}", fontWeight = FontWeight.Bold)
         }
-        if (paisSel == "ES" && comunidadSel != "Todas" && comunidadSel != "Nacional") {
-            Box(modifier = Modifier.fillMaxWidth()) {
-                FilledTonalButton(onClick = { menuProv = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Provincia: $provinciaSel")
-                }
-                DropdownMenu(expanded = menuProv, onDismissRequest = { menuProv = false }) {
-                    GeografiaEspana.provinciasDe(comunidadSel).forEach { prov ->
-                        DropdownMenuItem(text = { Text(prov) }, onClick = { onSelectProvincia(prov); menuProv = false })
-                    }
+
+        if (paisSel == "ES") {
+            OutlinedButton(onClick = { dialogoCom = true }, modifier = Modifier.fillMaxWidth()) {
+                Text("Comunidad Autónoma: $comunidadSel", fontWeight = FontWeight.Bold)
+            }
+
+            if (comunidadSel != "Todas" && comunidadSel != "Nacional") {
+                FilledTonalButton(onClick = { dialogoProv = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Provincia: $provinciaSel", fontWeight = FontWeight.Bold)
                 }
             }
         }
 
-        // 2. Ecualizador DSP
         Text("ECUALIZADOR DE AUDIO (DSP)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             PerfilEcualizador.entries.forEach { p ->
@@ -90,7 +112,6 @@ internal fun PanelAjustesContenido(
             }
         }
 
-        // 3. Temporizador
         Text("TEMPORIZADOR DE APAGADO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf(null to "Off", 15 to "15m", 30 to "30m", 60 to "60m").forEach { (mins, etiq) ->
@@ -99,4 +120,35 @@ internal fun PanelAjustesContenido(
         }
         Spacer(modifier = Modifier.height(12.dp))
     }
+}
+
+@Composable
+private fun DialogoListaSeleccion(
+    titulo: String,
+    opciones: List<String>,
+    seleccionada: String,
+    onElegir: (String) -> Unit,
+    onCerrar: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onCerrar,
+        title = { Text(titulo, fontWeight = FontWeight.Bold) },
+        text = {
+            LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+                items(opciones) { item ->
+                    ListItem(
+                        headlineContent = {
+                            Text(
+                                text = item,
+                                fontWeight = if (item == seleccionada) FontWeight.Black else FontWeight.Normal,
+                                color = if (item == seleccionada) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                            )
+                        },
+                        modifier = Modifier.clickable { onElegir(item) }
+                    )
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onCerrar) { Text("Cerrar") } }
+    )
 }

@@ -149,8 +149,14 @@ internal class EmisorasRepositoryImpl @Inject constructor(
         }
 
         try {
-            val limiteApi = if (esEspana) 280 else 100
-            val remotasCrudas = api.obtenerEmisorasPorZona(codigoPais = codigoPais, provincia = null, limite = limiteApi)
+            val limiteApi = if (esEspana) 250 else 100
+            val generales = api.obtenerEmisorasPorZona(codigoPais = codigoPais, provincia = null, limite = limiteApi)
+            val localesEspecificas = if (esEspana && provincia != "Todas" && provincia != "Nacional") {
+                try { api.buscarEmisoras(nombre = provincia, limite = 60) } catch (_: Exception) { emptyList() }
+            } else if (esEspana && comunidad != "Todas" && comunidad != "Nacional") {
+                try { api.buscarEmisoras(nombre = comunidad, limite = 60) } catch (_: Exception) { emptyList() }
+            } else emptyList()
+            val remotasCrudas = (localesEspecificas + generales).distinctBy { it.id }
             val kws = if (esEspana) keywordsZona(comunidad, provincia) else emptyList()
 
             val remotas = remotasCrudas.mapNotNull { it.aDominio(codigoPais, comunidad, provincia) }.filter { em ->

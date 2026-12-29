@@ -350,5 +350,71 @@
         "frecuenciaNumerica":  1602,
         "pais":  "España",
         "provincia":  "Nacional"
+    },
+    {
+        "id":  "rcornella",
+        "frecuencia":  "104.6 MHz",
+        "nombre":  "Ràdio Cornellà",
+        "streamUrl":  "https://enantena.com",
+        "genero":  "Local",
+        "banda":  "FM",
+        "frecuenciaNumerica":  104.6,
+        "pais":  "España",
+        "provincia":  "Barcelona"
+    },
+    {
+        "id":  "canalsur",
+        "frecuencia":  "104.2 MHz",
+        "nombre":  "Canal Sur Radio",
+        "streamUrl":  "https://flumotion.com",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  104.2,
+        "pais":  "España",
+        "provincia":  "Sevilla"
+    },
+    {
+        "id":  "ondamadrid",
+        "frecuencia":  "101.3 MHz",
+        "nombre":  "Onda Madrid",
+        "streamUrl":  "https://level3.net",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  101.3,
+        "pais":  "España",
+        "provincia":  "Madrid"
+    },
+    {
+        "id":  "apunt",
+        "frecuencia":  "102.2 MHz",
+        "nombre":  "À Punt Ràdio",
+        "streamUrl":  "https://akamaihd.net",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  102.2,
+        "pais":  "España",
+        "provincia":  "Valencia"
+    },
+    {
+        "id":  "radiogalega",
+        "frecuencia":  "103.9 MHz",
+        "nombre":  "Radio Galega",
+        "streamUrl":  "https://flumotion.cloud",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  103.9,
+        "pais":  "España",
+        "provincia":  "A Coruña"
+    },
+    {
+        "id":  "radioeuskadi",
+        "frecuencia":  "91.7 MHz",
+        "nombre":  "Radio Euskadi",
+        "streamUrl":  "https://eitb.eus",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  91.7,
+        "pais":  "España",
+        "provincia":  "Bizkaia"
     }
 ]
