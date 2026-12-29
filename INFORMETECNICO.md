@@ -1,4 +1,4 @@
-# Informe Técnico de Arquitectura e Ingeniería — NRadio (v4.7)
+# Informe Técnico de Arquitectura e Ingeniería — NRadio (v7.2)
 
 * **Identificador de paquete:** `es.jlrn.miradio`
 * **Versión actual:** `4.7` (`versionCode = 31`)
@@ -103,4 +103,26 @@ En compilaciones `Release` con `isMinifyEnabled = true`, la deserialización gen
 ## 5. Flujo de Compilación, Hardening y Entrega (`deploy.ps1`)
 
 1. **Seguridad de Manifiesto:** `android:allowBackup="false"` para impedir la extracción de datos locales mediante ADB.
-2. **Compilación Verificada:** El script `deploy.ps1` ejecuta `.\gradlew installDebug assembleRelease`, verifica `$LASTEXITCODE -eq 0`, copia el artefacto firmado a `app/build/outputs/apk/release/NRadio-v4.7.apk` y publica los cambios en la rama `main` de GitHub.
+2. **Compilación Verificada:** El script `deploy.ps1` ejecuta `.\gradlew installDebug assembleRelease`, verifica `$LASTEXITCODE -eq 0`, copia el artefacto firmado a `app/build/outputs/apk/release/NRadio-v7.2.apk` y publica los cambios en la rama `main` de GitHub.
+---
+
+## 6. Evolución Arquitectónica (`v4.8` – `v7.2` · Diciembre 2026)
+
+### 6.1. Grabador de Radio en Directo y Reproducción Local (`GrabadorRadio` · `v4.9` – `v5.7`)
+* **Captura de Streams Remotos (`GrabadorRadio.kt` en `:core:audio`):**
+  * Captura flujos HTTP/HTTPS en segundo plano (`Dispatchers.IO` con `SupervisorJob`) directamente en `getExternalFilesDir(Environment.DIRECTORY_MUSIC)/NRadio/`, evitando restricciones de permisos de `MediaStore` en Android 14/15 y MIUI/HyperOS.
+  * Soporta tanto flujos progresivos (`MP3` / `AAC`) mediante lectura por bloques (`ByteArray(8192)`) como listas adaptativas **HLS (`.m3u8`)** descargando y concatenando segmentos `.ts` sin duplicación (`HashSet<String>`).
+  * Blindado contra URLs locales (`startsWith("http")`) para impedir la creación de archivos vacíos de 0 bytes.
+* **Reproducción Multi-Esquema (`DefaultDataSource.Factory`):**
+  * `RadioPlaybackService` envuelve `OkHttpDataSource.Factory` dentro de `DefaultDataSource.Factory(this, dataSourceFactory)` y `RadioAudioControllerImpl` acepta esquemas `http`, `https`, `file` y `content`.
+* **Gestión Reactiva (`Grabaciones`):**
+  * `_grabaciones` se integra como `StateFlow` observado en `combine()` dentro de `RadioPlayerViewModel` para ofrecer borrado instantáneo (`🗑`) y reproducción directa con el Ecualizador DSP activo (ocultando contextualmente el botón `● REC` durante la escucha de archivos grabados).
+
+### 6.2. Historial de Escuchas (`Recientes`) y Ergonomía de Navegación (`v4.8`, `v5.8`, `v6.5`)
+* **Historial FIFO Persistente (`historial_recientes.json`):** Almacena las últimas **15 emisoras** únicas sintonizadas (excluyendo archivos grabados `rec_`) y restaura la frecuencia/banda de la última emisora al iniciar la app.
+* **Selector Compacto de Géneros (`Todas ▾`):** Agrupación de 9 géneros (*Generalista, Noticias, Deportes, Música, Pop / Hits, Rock, Clásica / Jazz, Cultura, Local*) en un `DropdownMenu` junto a los chips independientes *Favoritas*, *Recientes* y *Grabaciones*, restableciendo su etiqueta automáticamente al cambiar de pestaña.
+
+### 6.3. Arquitectura Híbrida de Fuentes 100% Gratuita y Autorreparación (`v5.9` – `v7.2`)
+* **Ingesta Abierta de TDTChannels (`TdtChannelsParser.kt`):** Parser nativo (`org.json`) que descarga y filtra el catálogo público `https://tdtchannels.com` para España sin requerir claves API ni costes.
+* **Autorreparación Multi-Intento y Respaldo de Cadena Matriz:** Ante un `EstadoReproduccion.Error`, `RadioPlayerViewModel` normaliza el nombre de la emisora (eliminando `+`, `-`, `FM`, `OM`), rota URLs alternativas sin repetir (`urlsIntentadas`) y recurre a la cadena matriz (*COPE, Cadena SER, Onda Cero, RNE, Onda Vasca, Canal Sur, RAC1*) si la delegación local no responde.
+* **Purga de Enlaces Rotos y Deduplicación:** Exclusión preventiva de listas `.pls`/`.m3u`/`.html` incompatibles, soporte `usesCleartextTraffic="true"` para flujos HTTP regionales y prioridad absoluta del catálogo curado (`emisoras_default.json`) frente a copias externas duplicadas.
