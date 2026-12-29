@@ -93,6 +93,14 @@ class RadioPlayerViewModel @Inject constructor(
     private var ultimoIdAutorreparado: String? = null
 
     init {
+        viewModelScope.launch {
+            val prev = favoritosRepo.observarRecientes().firstOrNull()?.firstOrNull()
+            if (prev != null && ultimaEmisora == null) {
+                ultimaEmisora = prev
+                _bandaSeleccionada.value = prev.banda
+                _frecuenciaDial.value = prev.frecuenciaNumerica
+            }
+        }
         cargarCatalogo()
         observarAutorreparacion()
         audioController.alConectarAuriculares {
@@ -195,6 +203,7 @@ class RadioPlayerViewModel @Inject constructor(
         _bandaSeleccionada.value = emisora.banda
         _frecuenciaDial.value = emisora.frecuenciaNumerica
         audioController.sintonizar(emisora)
+        viewModelScope.launch { favoritosRepo.registrarReciente(emisora) }
     }
 
     fun alternarFavorito(emisora: Emisora) { viewModelScope.launch { favoritosRepo.alternarFavorito(emisora) } }

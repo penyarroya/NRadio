@@ -58,7 +58,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
         }
     }
 
-    val categorias = listOf("Todas", "Favoritas", "Generalista", "Noticias", "Música", "Rock", "Cultura")
+    val categorias = listOf("Todas", "Favoritas", "Recientes", "Generalista", "Noticias", "Música", "Rock", "Cultura")
 
     if (mostrarAjustes) {
         ModalBottomSheet(onDismissRequest = { mostrarAjustes = false }) {

@@ -25,13 +25,19 @@ internal class FavoritosRepositoryImpl @Inject constructor(
 ) : FavoritosRepository {
 
     private val favFile = File(context.filesDir, "favoritos_globales.json")
-    private val _favoritasGlobales = MutableStateFlow(cargarDesdeDisco())
+    private val recFile = File(context.filesDir, "historial_recientes.json")
+
+    private val _favoritasGlobales = MutableStateFlow(cargarLista(favFile, esFav = true))
+    private val _recientes = MutableStateFlow(cargarLista(recFile, esFav = false))
 
     override fun observarIdsFavoritos(): Flow<Set<String>> =
         _favoritasGlobales.map { lista -> lista.map { it.id }.toSet() }
 
     override fun observarTodasFavoritas(): Flow<List<Emisora>> =
         _favoritasGlobales.asStateFlow()
+
+    override fun observarRecientes(): Flow<List<Emisora>> =
+        _recientes.asStateFlow()
 
     override fun observarPresintonias(): Flow<Map<Int, Emisora>> =
         dao.observarPresintonias().map { lista ->
@@ -50,7 +56,16 @@ internal class FavoritosRepositoryImpl @Inject constructor(
             try { dao.insertarFavorito(FavoritoEntity(emisora.id, emisora.frecuencia, emisora.nombre, emisora.streamUrl, emisora.genero)) } catch (_: Exception) { }
         }
         _favoritasGlobales.value = actual
-        guardarEnDisco(actual)
+        guardarLista(favFile, actual)
+    }
+
+    override suspend fun registrarReciente(emisora: Emisora) {
+        val actual = _recientes.value.toMutableList()
+        actual.removeAll { it.id == emisora.id }
+        actual.add(0, emisora)
+        val recortada = actual.take(15)
+        _recientes.value = recortada
+        guardarLista(recFile, recortada)
     }
 
     override suspend fun guardarPresintonia(slot: Int, emisora: Emisora) {
@@ -59,10 +74,10 @@ internal class FavoritosRepositoryImpl @Inject constructor(
         )
     }
 
-    private fun cargarDesdeDisco(): List<Emisora> {
-        if (!favFile.exists()) return emptyList()
+    private fun cargarLista(archivo: File, esFav: Boolean): List<Emisora> {
+        if (!archivo.exists()) return emptyList()
         return try {
-            val arr = JSONArray(favFile.readText())
+            val arr = JSONArray(archivo.readText())
             (0 until arr.length()).map { i ->
                 val o = arr.getJSONObject(i)
                 Emisora(
@@ -75,13 +90,13 @@ internal class FavoritosRepositoryImpl @Inject constructor(
                     frecuenciaNumerica = o.optDouble("frecuenciaNumerica", 90.0).toFloat(),
                     pais = o.optString("pais", "España"),
                     provincia = o.optString("provincia", "Nacional"),
-                    esFavorita = true
+                    esFavorita = esFav
                 )
             }
         } catch (_: Exception) { emptyList() }
     }
 
-    private fun guardarEnDisco(lista: List<Emisora>) {
+    private fun guardarLista(archivo: File, lista: List<Emisora>) {
         try {
             val arr = JSONArray()
             lista.forEach { em ->
@@ -97,7 +112,7 @@ internal class FavoritosRepositoryImpl @Inject constructor(
                     put("provincia", em.provincia)
                 })
             }
-            favFile.writeText(arr.toString())
+            archivo.writeText(arr.toString())
         } catch (_: Exception) { }
     }
 }
