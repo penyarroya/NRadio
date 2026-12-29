@@ -171,8 +171,8 @@ internal class EmisorasRepositoryImpl @Inject constructor(
             }
 
             if (remotas.isNotEmpty()) {
-                val existentes = base.map { it.streamUrl.lowercase() }.toSet()
-                val nuevas = remotas.filter { it.streamUrl.lowercase() !in existentes }
+                val existentes = base.map { it.streamUrl.lowercase() }.toSet(); val nombresExistentes = base.map { it.nombre.normalizar() }.toSet()
+                val nuevas = remotas.filter { it.streamUrl.lowercase() !in existentes && it.nombre.normalizar() !in nombresExistentes }
                 emit(base + nuevas)
             } else if (base.isEmpty()) emit(emptyList())
         } catch (_: Exception) {
