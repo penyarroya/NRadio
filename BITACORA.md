@@ -109,3 +109,8 @@
 ## URLs Locales Verificadas y Autorreparación Multi-Intento (5.9 · 29/12/2026)
 * **Emisoras Locales y Regionales:** Actualización de *Ràdio Cornellà* (enacast.com), *COPE Sevilla* (lumotion.com) y *Onda Madrid*, habilitación de usesCleartextTraffic para flujos regionales HTTP y rotación en cascada de alternativas ante fallos.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.9.apk (ersionCode = 43).
+---
+
+## Incorporación de Cadena SER - Radio Valencia (6.1 · 29/12/2026)
+* **Catálogo Provincial:** Añadida señal oficial de *Cadena SER - Radio Valencia* (100.4 MHz) en emisoras_default.json con soporte StreamTheWorld AAC.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v6.1.apk (ersionCode = 45).

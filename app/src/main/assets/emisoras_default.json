@@ -449,5 +449,16 @@
         "frecuenciaNumerica":  106.9,
         "pais":  "España",
         "provincia":  "Gipuzkoa"
+    },
+    {
+        "id":  "servalencia",
+        "frecuencia":  "100.4 MHz",
+        "nombre":  "Cadena SER - Radio Valencia",
+        "streamUrl":  "http://25543.live.streamtheworld.com/SER_VALENCIA_SC",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  100.4,
+        "pais":  "España",
+        "provincia":  "Valencia"
     }
 ]
