@@ -185,7 +185,7 @@ internal class EmisorasRepositoryImpl @Inject constructor(
 
             if (remotas.isNotEmpty()) {
                 val existentes = base.map { it.streamUrl.lowercase() }.toSet(); val nombresExistentes = base.map { it.nombre.normalizar() }.toSet()
-                val nuevas = remotas.filter { it.streamUrl.lowercase() !in existentes && it.nombre.normalizar() !in nombresExistentes }
+                val nuevas = remotas.filter { it.streamUrl.lowercase() !in existentes && it.nombre.normalizar() !in nombresExistentes && listOf("cope sevilla", "herri irratia", "radio popular", "onda vasca").none { bl -> it.nombre.normalizar().contains(bl) } }
                 emit(base + nuevas)
             } else if (base.isEmpty()) emit(emptyList())
         } catch (_: Exception) {

@@ -149,3 +149,8 @@
 ## Migración a Streams HTTPS Modernos (7.1 · 29/12/2026)
 * **Eliminación de Fallos Shoutcast ICY:** Sustitución de flujos antiguos sin cabecera HTTP estándar en *COPE Sevilla (99.6)*, *Radio Popular Herri Irratia (90.0)* y *Onda Vasca Gipuzkoa* por endpoints HTTPS verificados.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v7.1.apk (ersionCode = 55).
+---
+
+## Bloqueo de Duplicados Externos Rotos (7.2 · 29/12/2026)
+* **Prioridad de Catálogo Curado.** Exclusión de fichas duplicadas externas con servidores caducados para *COPE Sevilla (99.6)*, *Radio Popular Herri Irratia (90.0)* y *Onda Vasca Gipuzkoa (106.9)*, garantizando reproducción HTTPS inmediata.
+* **Artefacto Release.** pp/build/outputs/apk/release/NRadio-v7.2.apk (ersionCode = 56).
