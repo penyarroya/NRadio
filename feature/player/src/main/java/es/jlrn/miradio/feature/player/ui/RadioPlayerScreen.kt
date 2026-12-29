@@ -46,7 +46,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
 
     val categorias = listOf("Todas", "Favoritas", "Generalista", "Noticias", "Música", "Rock", "Cultura")
     val paises = listOf("ES" to "🇪🇸 España", "FR" to "🇫🇷 Francia", "GB" to "🇬🇧 Reino Unido", "US" to "🇺🇸 EE.UU.", "AR" to "🇦🇷 Argentina", "MX" to "🇲🇽 México")
-    val provinciasEs = listOf("Todas", "Nacional", "Barcelona", "Madrid", "Valencia", "Andalucía", "Galicia", "País Vasco", "Cataluña")
+    val provinciasEs = listOf("Todas", "Nacional", "Cataluña", "Madrid", "Andalucía", "Valencia", "Galicia", "País Vasco", "Aragón", "Castilla y León", "Canarias", "Murcia", "Baleares")
 
     Scaffold(
         topBar = {

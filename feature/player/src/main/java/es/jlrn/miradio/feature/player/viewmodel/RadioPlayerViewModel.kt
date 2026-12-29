@@ -64,6 +64,11 @@ class RadioPlayerViewModel @Inject constructor(
         when (categoria) {
             "Todas" -> mapeadas
             "Favoritas" -> mapeadas.filter { it.esFavorita }
+            "Noticias" -> mapeadas.filter { listOf("noticia", "news", "info", "talk", "deport", "sport").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Música" -> mapeadas.filter { listOf("music", "música", "musica", "pop", "hits", "dance", "latino", "top", "40", "dial", "europa", "kiss", "icat").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Rock" -> mapeadas.filter { listOf("rock", "metal", "indie", "alternat").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Cultura" -> mapeadas.filter { listOf("cultur", "clasic", "clásic", "classic", "jazz", "radio 3", "rne 2").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Generalista" -> mapeadas.filter { listOf("general", "talk", "ser", "cope", "onda cero", "rac1", "rne", "catalunya").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
             else -> mapeadas.filter { it.genero.contains(categoria, ignoreCase = true) }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -150,7 +155,7 @@ class RadioPlayerViewModel @Inject constructor(
     }
 
     fun sintonizarPorDial(freqObjetivo: Float) {
-        val candidatas = _todasEmisoras.value.filter { it.banda == _bandaSeleccionada.value }
+        val baseScan = emisorasFiltradas.value.ifEmpty { _todasEmisoras.value }; val candidatas = baseScan.filter { it.banda == _bandaSeleccionada.value }
         val masCercana = candidatas.minByOrNull { abs(it.frecuenciaNumerica - freqObjetivo) }
         if (masCercana != null) sintonizar(masCercana)
     }
@@ -183,7 +188,7 @@ class RadioPlayerViewModel @Inject constructor(
     fun iniciarBarridoAutomatico(haciaArriba: Boolean) {
         jobScan?.cancel()
         val bandaActual = _bandaSeleccionada.value
-        val candidatas = _todasEmisoras.value
+        val baseScan = emisorasFiltradas.value.ifEmpty { _todasEmisoras.value }; val candidatas = baseScan
             .filter { it.banda == bandaActual }
             .sortedBy { it.frecuenciaNumerica }
         if (candidatas.isEmpty()) return
