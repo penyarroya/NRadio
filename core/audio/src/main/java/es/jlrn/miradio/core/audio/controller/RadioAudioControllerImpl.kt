@@ -13,6 +13,7 @@ import androidx.media3.session.SessionToken
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.jlrn.miradio.core.audio.dsp.EcualizadorHardware
 import es.jlrn.miradio.core.audio.hardware.DetectorAuriculares
+import es.jlrn.miradio.core.audio.recorder.GrabadorRadio
 import es.jlrn.miradio.core.audio.service.RadioPlaybackService
 import es.jlrn.miradio.core.domain.audio.RadioAudioController
 import es.jlrn.miradio.core.domain.model.Emisora
@@ -28,7 +29,8 @@ import javax.inject.Singleton
 internal class RadioAudioControllerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
     private val ecualizador: EcualizadorHardware,
-    private val detectorAuriculares: DetectorAuriculares
+    private val detectorAuriculares: DetectorAuriculares,
+    private val grabadorRadio: GrabadorRadio
 ) : RadioAudioController {
 
     private val _estado = MutableStateFlow<EstadoReproduccion>(EstadoReproduccion.Detenido)
@@ -37,6 +39,8 @@ internal class RadioAudioControllerImpl @Inject constructor(
     private val _perfilEcualizador = MutableStateFlow(PerfilEcualizador.PLANA)
     override val perfilEcualizador: StateFlow<PerfilEcualizador> = _perfilEcualizador.asStateFlow()
     override val auricularesConectados: StateFlow<Boolean> = detectorAuriculares.auricularesConectados
+    override val grabando: StateFlow<Boolean> = grabadorRadio.grabando
+    override val segundosGrabacion: StateFlow<Int> = grabadorRadio.segundosGrabacion
 
     private var mediaController: MediaController? = null
     private var emisoraActual: Emisora? = null
@@ -135,6 +139,8 @@ internal class RadioAudioControllerImpl @Inject constructor(
         ecualizador.aplicarPerfil(perfil)
     }
 
+    override fun alternarGrabacion() = grabadorRadio.alternarGrabacion(emisoraActual)
+
     override fun alternarPlayPause() {
         val controller = mediaController ?: return
         if (controller.isPlaying) controller.pause() else if (emisoraActual != null) controller.play()
@@ -145,6 +151,7 @@ internal class RadioAudioControllerImpl @Inject constructor(
             mediaController?.stop()
             mediaController?.release()
         } catch (_: Exception) { }
+        grabadorRadio.detenerGrabacion()
         mediaController = null
         emisoraActual = null
         _estado.value = EstadoReproduccion.Detenido

@@ -43,6 +43,8 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val auricularesConectados by viewModel.auricularesConectados.collectAsState()
     val dialBloqueado by viewModel.dialBloqueado.collectAsState()
     val idsFavoritos by viewModel.idsFavoritos.collectAsState()
+    val grabando by viewModel.grabando.collectAsState()
+    val segundosGrab by viewModel.segundosGrabacion.collectAsState()
 
     var mostrarAjustes by remember { mutableStateOf(false) }
     var mostrarBuscador by remember { mutableStateOf(false) }
@@ -135,7 +137,10 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 ReproductorInferior(
                     estado = estado,
                     esFavorita = activa != null && activa.id in idsFavoritos,
+                    grabando = grabando,
+                    segundosGrabacion = segundosGrab,
                     onToggleFav = { if (activa != null) viewModel.alternarFavorito(activa) },
+                    onToggleRec = viewModel::alternarGrabacion,
                     onPlayPause = viewModel::alternarPlayPause,
                     onStop = viewModel::detener
                 )
@@ -229,7 +234,10 @@ private fun TarjetaEmisora(emisora: Emisora, seleccionada: Boolean, bloqueada: B
 private fun ReproductorInferior(
     estado: EstadoReproduccion,
     esFavorita: Boolean,
+    grabando: Boolean,
+    segundosGrabacion: Int,
     onToggleFav: () -> Unit,
+    onToggleRec: () -> Unit,
     onPlayPause: () -> Unit,
     onStop: () -> Unit
 ) {
@@ -262,10 +270,23 @@ private fun ReproductorInferior(
                 if (estado is EstadoReproduccion.Cargando) {
                     CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
                 } else {
-                    Button(onClick = onPlayPause, contentPadding = PaddingValues(horizontal = 12.dp)) {
+                    val mins = segundosGrabacion / 60
+                    val segs = segundosGrabacion % 60
+                    val tiempoRec = String.format(java.util.Locale.US, "%02d:%02d", mins, segs)
+                    Button(
+                        onClick = onToggleRec,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (grabando) Color(0xFFD32F2F) else MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = if (grabando) Color.White else MaterialTheme.colorScheme.onSecondaryContainer
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp)
+                    ) {
+                        Text(if (grabando) "■ $tiempoRec" else "● REC", fontWeight = FontWeight.Bold)
+                    }
+                    Button(onClick = onPlayPause, contentPadding = PaddingValues(horizontal = 10.dp)) {
                         Text(if (estado is EstadoReproduccion.Reproduciendo) "Pausa" else "Play")
                     }
-                    OutlinedButton(onClick = onStop, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                    OutlinedButton(onClick = onStop, contentPadding = PaddingValues(horizontal = 8.dp)) {
                         Text("Stop")
                     }
                 }

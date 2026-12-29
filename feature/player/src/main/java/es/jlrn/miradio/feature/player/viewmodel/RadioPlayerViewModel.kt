@@ -24,6 +24,8 @@ class RadioPlayerViewModel @Inject constructor(
     val estadoReproduccion: StateFlow<EstadoReproduccion> = audioController.estado
     val perfilEcualizador: StateFlow<PerfilEcualizador> = audioController.perfilEcualizador
     val auricularesConectados: StateFlow<Boolean> = audioController.auricularesConectados
+    val grabando: StateFlow<Boolean> = audioController.grabando
+    val segundosGrabacion: StateFlow<Int> = audioController.segundosGrabacion
 
     private val _autoPlayAuriculares = MutableStateFlow(true)
     val autoPlayAuriculares: StateFlow<Boolean> = _autoPlayAuriculares.asStateFlow()
@@ -265,6 +267,7 @@ class RadioPlayerViewModel @Inject constructor(
 
     fun alternarBloqueoDial() { _dialBloqueado.value = !_dialBloqueado.value }
     fun cambiarPerfilEcualizador(perfil: PerfilEcualizador) = audioController.aplicarPerfilEcualizador(perfil)
+    fun alternarGrabacion() = audioController.alternarGrabacion()
     fun alternarPlayPause() = audioController.alternarPlayPause()
     fun detener() { _radioEncendida.value = false; audioController.detener() }
 }

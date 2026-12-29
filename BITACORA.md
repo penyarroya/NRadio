@@ -54,3 +54,8 @@
 * **Historial de Escuchas (`Recientes`):** Incorporación de la pestaña **Recientes** en la barra de categorías con persistencia local en `historial_recientes.json` (límite rotativo FIFO de las últimas 15 emisoras únicas sin duplicados).
 * **Memoria de Última Emisora:** Al abrir NRadio, el dial analógico se posiciona automáticamente en la frecuencia y banda (FM/AM) de la última emisora escuchada, lista para arrancar con un toque en `⏻ ON` o `Play`.
 * **Artefacto Release:** `app/build/outputs/apk/release/NRadio-v4.8.apk` (`versionCode = 32`).
+---
+
+## Grabador de Radio en Directo (4.9 · 29/12/2026)
+* **Grabador ● REC HLS + MP3/AAC (GrabadorRadio):** Captura flujos en directo directamente en Música/NRadio/ mediante MediaStore con contador en tiempo real (■ mm:ss), sin permisos invasivos.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v4.9.apk (ersionCode = 33).
