@@ -1,4 +1,4 @@
-# Informe Técnico de Arquitectura e Ingeniería — NRadio (v7.2)
+# Informe Técnico de Arquitectura e Ingeniería — NRadio (v7.4)
 
 * **Identificador de paquete:** `es.jlrn.miradio`
 * **Versión actual:** `4.7` (`versionCode = 31`)
@@ -103,7 +103,7 @@ En compilaciones `Release` con `isMinifyEnabled = true`, la deserialización gen
 ## 5. Flujo de Compilación, Hardening y Entrega (`deploy.ps1`)
 
 1. **Seguridad de Manifiesto:** `android:allowBackup="false"` para impedir la extracción de datos locales mediante ADB.
-2. **Compilación Verificada:** El script `deploy.ps1` ejecuta `.\gradlew installDebug assembleRelease`, verifica `$LASTEXITCODE -eq 0`, copia el artefacto firmado a `app/build/outputs/apk/release/NRadio-v7.2.apk` y publica los cambios en la rama `main` de GitHub.
+2. **Compilación Verificada:** El script `deploy.ps1` ejecuta `.\gradlew installDebug assembleRelease`, verifica `$LASTEXITCODE -eq 0`, copia el artefacto firmado a `app/build/outputs/apk/release/NRadio-v7.4.apk` y publica los cambios en la rama `main` de GitHub.
 ---
 
 ## 6. Evolución Arquitectónica (`v4.8` – `v7.2` · Diciembre 2026)
@@ -126,3 +126,11 @@ En compilaciones `Release` con `isMinifyEnabled = true`, la deserialización gen
 * **Ingesta Abierta de TDTChannels (`TdtChannelsParser.kt`):** Parser nativo (`org.json`) que descarga y filtra el catálogo público `https://tdtchannels.com` para España sin requerir claves API ni costes.
 * **Autorreparación Multi-Intento y Respaldo de Cadena Matriz:** Ante un `EstadoReproduccion.Error`, `RadioPlayerViewModel` normaliza el nombre de la emisora (eliminando `+`, `-`, `FM`, `OM`), rota URLs alternativas sin repetir (`urlsIntentadas`) y recurre a la cadena matriz (*COPE, Cadena SER, Onda Cero, RNE, Onda Vasca, Canal Sur, RAC1*) si la delegación local no responde.
 * **Purga de Enlaces Rotos y Deduplicación:** Exclusión preventiva de listas `.pls`/`.m3u`/`.html` incompatibles, soporte `usesCleartextTraffic="true"` para flujos HTTP regionales y prioridad absoluta del catálogo curado (`emisoras_default.json`) frente a copias externas duplicadas.
+### 6.4. Telemetría Visual en Tiempo Real y Navegación Inteligente (`v7.3` – `v7.4`)
+* **Vúmetro Estéreo LED (`VumetroEstereoLed` en `DialComponentes.kt`):**
+  * Componente gráfico en `Canvas` integrado en la cabecera del dial analógico junto al indicador `● STEREO`, renderizando dos canales (`L` y `R`) de 10 segmentos LED con escala cromática de estudio (verde `#00E676` $\rightarrow$ ámbar `#FFC400` $\rightarrow$ rojo pico `#FF1744`) animados mediante `rememberInfiniteTransition` cuando `enDirecto` es activo.
+* **Decodificación de Metadatos ICY / ID3 en Directo:**
+  * `RadioAudioControllerImpl` escucha `Player.Listener.onMediaMetadataChanged(mediaMetadata)`, extrayendo `artist` y `title` de los flujos en streaming y exponiéndolos mediante `metadatosDirecto: StateFlow<String>` hacia el panel del dial sin requerir permisos adicionales.
+* **Memoria de Filtro de Género y Listas Personales Universales (`v7.4`):**
+  * La interfaz conserva el estado `ultimoGenero` al navegar hacia `Favoritas`, `Recientes` o `Grabaciones`, permitiendo retornar con un único toque al filtro de género previo sin desplegar el menú innecesariamente.
+  * Las vistas `Favoritas` y `Recientes` muestran todas las emisoras almacenadas de forma transversal (independientemente de la banda FM/AM activa).
