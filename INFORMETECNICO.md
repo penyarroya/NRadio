@@ -1,22 +1,106 @@
-# Informe Técnico de Arquitectura y Seguridad — NRadio (v3.5)
+# Informe Técnico de Arquitectura e Ingeniería — NRadio (v4.7)
 
-**Proyecto:** `es.jlrn.miradio` (NRadio v3.5)  
-**Fecha:** 28 de diciembre de 2026  
-**Stack:** Kotlin 2.2, Jetpack Compose (Material 3), Media3 (`ExoPlayer` + `MediaLibraryService`), Hilt + KSP, Retrofit 2, OkHttp 4, Room SQLite.
+* **Identificador de paquete:** `es.jlrn.miradio`
+* **Versión actual:** `4.7` (`versionCode = 31`)
+* **Plataformas objetivo:** Android (API 26 Oreo – API 35 Vanilla Ice Cream) y Android Auto
+* **Stack tecnológico:** Kotlin 2.0, Jetpack Compose (Material 3), Coroutines/Flow, Dagger Hilt, Media3 (ExoPlayer + MediaLibraryService), Room, Retrofit 2, OkHttp 4 y R8.
 
 ---
 
-## 1. Arquitectura Modulith
-* **`:core:domain`:** Modelos inmutables (`Emisora`, `BandaRadio`, `EstadoReproduccion`, `PerfilEcualizador`) e interfaces (`EmisorasRepository`, `FavoritosRepository`, `RadioAudioController`) sin dependencias de plataforma.
-* **`:core:network`:** `EmisorasRepositoryImpl` con parser nativo `org.json.JSONArray` (inmune a R8), sincronización remota en caliente desde GitHub Raw JSON y consulta dinámica a Radio Browser API por país y zona.
-* **`:core:database`:** Base de datos `RadioDatabase` (Room) para persistencia reactiva (`Flow`) de emisoras favoritas.
-* **`:core:audio`:**
-  * `RadioPlaybackService` (`MediaLibraryService`) con árbol de navegación para **Android Auto** (*Favoritas*, *Banda FM*, *Banda AM*) y liberación automática en `onTaskRemoved()`.
-  * `MediaSource.Factory` híbrido (`HlsMediaSource` + `DefaultMediaSourceFactory`) respaldado por `OkHttpDataSource`.
-  * `EcualizadorHardware` (`Equalizer` de 5 bandas + `BassBoost`) vinculado dinámicamente al `audioSessionId` de ExoPlayer.
-* **`:feature:player`:** Interfaz Compose reactiva (`RadioPlayerViewModel` + `StateFlow`) con dial analógico `Canvas`, barrido automático `SCAN`, buscador desplegable con icono vectorial y scroll aislado en lista.
+## 1. Visión Arquitectónica: Monolito Modular (Modulith)
 
-## 2. Seguridad y Despliegue
-* **Control de Acceso IPC:** `CallerSecurityValidator` verifica huella **SHA-256** y UID en `MediaLibrarySession.Callback.onConnect()`.
-* **Protección de Datos y Red:** `android:allowBackup="false"`, `network_security_config.xml` limitado a certificados raíz del sistema (`system`) y firma RSA-2048 (`v1 + v2`) con minificación R8.
-* **Automatización (`deploy.ps1`):** Compilación verificada (`installDebug` + `assembleRelease`), empaquetado versionado `NRadio-vX.Y.apk` y publicación automática en GitHub únicamente tras `BUILD SUCCESSFUL`.
+**NRadio** está estructurada como un **Modulith** de 6 módulos Gradle independientes. Este enfoque evita la rigidez de los monolitos tradicionales y la sobrecarga de los microservicios, imponiendo fronteras estrictas de compilación y visibilidad (`internal`) en Kotlin:
+
+1. **`:app` (Ensamblador y Punto de Entrada):**
+   * Contiene `RadioApplication` (`@HiltAndroidApp`), `MainActivity` (con soporte `enableEdgeToEdge()`) y los recursos estáticos (`emisoras_default.json`, `automotive_app_desc.xml`).
+   * Centraliza la configuración de firma criptográfica RSA-2048 y reglas de minificación R8 (`proguard-rules.pro`).
+2. **`:core:domain` (Núcleo Puro de Negocio):**
+   * Módulo libre de dependencias de UI o frameworks pesados.
+   * Define los modelos inmutables (`Emisora`, `BandaRadio`, `EstadoReproduccion`, `PerfilEcualizador`), el mapa territorial estático (`GeografiaEspana`) y las interfaces de contrato (`RadioAudioController`, `EmisorasRepository`, `FavoritosRepository`).
+3. **`:core:network` (Conectividad, Sincronización en Caliente y Geografía):**
+   * Implementa `EmisorasRepositoryImpl` (`internal`) y el cliente REST `RadioBrowserApi`.
+   * Gestiona la descarga del catálogo maestro remoto en GitHub (`https://githubusercontent.com`), el caché local en disco y la resolución geográfica por país, comunidad autónoma y provincia.
+4. **`:core:audio` (Motor Multimedia, DSP y Hardware):**
+   * Contiene `RadioPlaybackService` (`MediaLibraryService`), `RadioAudioControllerImpl` (`internal`), `EcualizadorHardware` (5 bandas + `BassBoost`), `DetectorAuriculares` (`AudioDeviceCallback`) y `CallerSecurityValidator`.
+5. **`:core:database` (Persistencia Local):**
+   * Implementa `FavoritosRepositoryImpl` (`internal`), `RadioDatabase` (Room) y el almacenamiento persistente en disco (`favoritos_globales.json`) para favoritos multi-provincia.
+6. **`:feature:player` (Capa de Presentación Reactiva):**
+   * Contiene `RadioPlayerViewModel` (`@HiltViewModel`) y los componentes declarativos Compose: `RadioPlayerScreen`, `DialComponentes` (`Canvas`), `PanelAjustesSheet` (`ModalBottomSheet`) y el reproductor inferior.
+
+### Matriz de Dependencias
+* `:app` $\rightarrow$ `:feature:player`, `:core:audio`, `:core:network`, `:core:database`, `:core:domain`
+* `:feature:player` $\rightarrow$ `:core:domain` (desacoplado totalmente de `:core:audio`, `:core:network` y `:core:database`)
+* `:core:audio` $\rightarrow$ `:core:domain`
+* `:core:network` $\rightarrow$ `:core:domain`
+* `:core:database` $\rightarrow$ `:core:domain`
+---
+
+## 2. Subsistema Multimedia y Hardware (`:core:audio`)
+
+### 2.1. Enrutamiento Híbrido HLS + Progresivo (`RadioPlaybackService`)
+Las emisoras de radio en directo en España emplean dos tecnologías incompatibles entre sí si no se enrutan explícitamente:
+* **Flujos adaptativos HLS (`.m3u8`):** Utilizados por RTVE (RNE 1, RNE 3, RNE Clásica, Ràdio 4), 3Cat (Catalunya Ràdio, Catalunya Informació, iCat), Atresmedia (Onda Cero, Europa FM) y StreamTheWorld (SER, LOS40, Cadena Dial).
+* **Flujos progresivos (`MP3` / `AAC`):** Utilizados por Grupo Ábside (COPE, Rock FM, Cadena 100), RAC1, Kiss FM y emisoras municipales como Ràdio Cornellà.
+
+**Solución técnica implementada:**
+`RadioPlaybackService` inyecta una `MediaSource.Factory` personalizada en `ExoPlayer` que inspecciona la URI de cada `MediaItem`:
+* Si la URL contiene `.m3u8`, delega en `HlsMediaSource.Factory` forzando `MimeTypes.APPLICATION_M3U8` y `setAllowChunklessPreparation(true)` para reducir la latencia de arranque.
+* En caso contrario, delega en `DefaultMediaSourceFactory`.
+* Ambas factorías comparten un `OkHttpDataSource.Factory` respaldado por `OkHttpClient` con `followRedirects(true)`, `followSslRedirects(true)` y cabecera `User-Agent` estándar para superar balanceadores CDN.
+
+### 2.2. Procesamiento Digital de Señal (`EcualizadorHardware`)
+* Escucha `Player.Listener.onAudioSessionIdChanged(audioSessionId)` en `ExoPlayer`.
+* Instancia `android.media.audiofx.Equalizer` y `android.media.audiofx.BassBoost` sobre esa sesión de audio.
+* Calcula dinámicamente el rango de decibelios (`bandLevelRange[0]` a `bandLevelRange[1]`) y el número de bandas físicas del chip de audio del terminal para aplicar 5 curvas: `PLANA`, `VOZ` (realce en bandas medias 1–2 y corte de graves), `MUSICA`, `GRAVES` (realce en subgraves + `BassBoost` a 750 mB) y `ROCK`.
+
+### 2.3. Detección de Auriculares (`DetectorAuriculares`)
+* Registra un `AudioDeviceCallback` en `AudioManager` evaluando `GET_DEVICES_OUTPUTS`.
+* Detecta en tiempo real conexiones y desconexiones de `TYPE_WIRED_HEADSET`, `TYPE_WIRED_HEADPHONES`, `TYPE_USB_HEADSET`, `TYPE_BLUETOOTH_A2DP` y `TYPE_BLUETOOTH_SCO`.
+* Expone `auricularesConectados: StateFlow<Boolean>` a través de `RadioAudioController` para que `RadioPlayerScreen` muestre u oculte el icono vectorial de auriculares sin acoplamiento entre módulos.
+
+### 2.4. Integración con Android Auto (`MediaLibraryService`)
+* `RadioPlaybackService` hereda de `androidx.media3.session.MediaLibraryService` y declara los filtros `MediaLibraryService`, `MediaSessionService` y `MediaBrowserService` en `AndroidManifest.xml`, junto con `com.google.android.gms.car.application`.
+* Expone un árbol jerárquico mediante `onGetLibraryRoot` y `onGetChildren` con tres nodos navegables desde la pantalla del vehículo:
+  1. `cat_favoritas`: Emisoras favoritas globales persistidas.
+  2. `cat_fm`: Dial FM (MHz).
+  3. `cat_am`: Banda AM / Onda Media (kHz).
+
+### 2.5. Seguridad y Ciclo de Vida en MIUI / HyperOS
+* **Validación criptográfica (`CallerSecurityValidator`):** En `onConnect()`, verifica el `uid` y la huella **SHA-256** del certificado del cliente que intenta enlazarse a la sesión, rechazando cualquier aplicación de terceros no autorizada.
+* **Apagado limpio de proceso (`v4.7`):** Capas como MIUI / HyperOS mantienen vivos los servicios `foregroundServiceType="mediaPlayback"` tras un `stop()` convencional, bloqueando la actualización de APKs. Al pulsar **`⏻ OFF`**, `RadioAudioControllerImpl.detener()` ejecuta `mediaController.stop()`, `mediaController.release()` y `context.stopService()`, liberando el proceso al instante.
+---
+
+## 3. Subsistema de Datos, Geografía e Inmunidad R8 (`:core:network` y `:core:database`)
+
+### 3.1. Catálogo Híbrido y Sincronización Remota en Caliente
+El flujo `EmisorasRepositoryImpl.obtenerEmisoras(codigoPais, comunidad, provincia)` opera en 3 fases reactivas mediante `kotlinx.coroutines.flow.flow`:
+1. **Carga instantánea local:** Lee `emisoras_default.json` (o la caché reciente en `context.filesDir/emisoras_cache.json` si tiene menos de 1 hora) para ofrecer respuesta en $<15\text{ ms}$ sin depender de red.
+2. **Actualización en caliente (*Hot-Sync*):** Descarga el catálogo JSON actualizado desde `https://githubusercontent.com`, validando cada URL antes de sobrescribir la caché.
+3. **Expansión dinámica vía Radio Browser API:** Consulta en paralelo las emisoras activas del país y busca por nombre de provincia/comunidad para descubrir emisoras municipales y comarcales.
+
+### 3.2. Inmunidad frente a Minificación R8
+En compilaciones `Release` con `isMinifyEnabled = true`, la deserialización genérica con Gson (`TypeToken<List<Dto>>`) puede sufrir borrado de tipos si no se conservan reglas específicas. Para garantizar inmunidad total en dispositivos físicos, el analizador JSON se implementó con `org.json.JSONArray` y `org.json.JSONObject` nativos del SDK de Android.
+
+### 3.3. Mapa Territorial y Normalización Diacrítica (`GeografiaEspana`)
+* `GeografiaEspana` modela un `LinkedHashMap` con las **17 Comunidades Autónomas + 2 Ciudades Autónomas (Ceuta y Melilla)** y las **52 Provincias** de España.
+* `EmisorasRepositoryImpl` normaliza todas las cadenas mediante `java.text.Normalizer` (`Form.NFD` eliminando marcas diacríticas) y aplica diccionarios de sinónimos bilingües y locales (ej. *A Coruña / La Coruña*, *Gipuzkoa / Guipúzcoa*, *Bizkaia / Vizcaya*, *Illes Balears / Mallorca / Ibiza*, *Cataluña / Catalunya / 3Cat*, *Cornellà / Baix Llobregat*).
+
+### 3.4. Favoritos Globales y Autorreparación (*Self-Healing*)
+* **Persistencia dual (`FavoritosRepositoryImpl`):** Sincroniza los favoritos tanto en Room (`FavoritoEntity`) como en `favoritos_globales.json`, permitiendo que una emisora guardada en cualquier provincia o país esté disponible globalmente en la pestaña **Favoritas** y en Android Auto.
+* **Autorreparación:** `RadioPlayerViewModel` monitoriza `EstadoReproduccion.Error`. Si un flujo falla en tiempo de ejecución, busca automáticamente una URL alternativa activa para esa misma emisora en Radio Browser y relanza la sintonización.
+
+---
+
+## 4. Interfaz de Usuario (`:feature:player`) y Ergonomía
+
+* **Dial Analógico en `Canvas` (`DialComponentes.kt`):** Renderiza 40 marcas graduadas, aguja roja iluminada y detecta gestos horizontales (`detectHorizontalDragGestures`) con vibración háptica (`HapticFeedbackType.TextHandleMove`) cada 0.3 MHz en FM o 25 kHz en AM.
+* **Barrido Automático (`◀ SCAN` / `SCAN ▶`):** Interpola suavemente la posición de la aguja durante 14 pasos animados sobre las emisoras activas del filtro vigente, sintonizando al llegar y ejecutando `listState.animateScrollToItem(idx)` para centrar la emisora en pantalla.
+* **Candado Anti-Toques (`🔓 / 🔒`):** Bloquea interacciones accidentales en el dial y en la selección de tarjetas manteniendo libre el desplazamiento vertical de lectura.
+* **Panel Modal de Configuración (`PanelAjustesSheet.kt`):** Agrupa en un `ModalBottomSheet` con tarjetas desplegables unificadas (`TarjetaDesplegable`) la selección de **País, Comunidad Autónoma y Provincia**, el **Ecualizador DSP** y el **Temporizador de Apagado**.
+
+---
+
+## 5. Flujo de Compilación, Hardening y Entrega (`deploy.ps1`)
+
+1. **Seguridad de Manifiesto:** `android:allowBackup="false"` para impedir la extracción de datos locales mediante ADB.
+2. **Compilación Verificada:** El script `deploy.ps1` ejecuta `.\gradlew installDebug assembleRelease`, verifica `$LASTEXITCODE -eq 0`, copia el artefacto firmado a `app/build/outputs/apk/release/NRadio-v4.7.apk` y publica los cambios en la rama `main` de GitHub.
