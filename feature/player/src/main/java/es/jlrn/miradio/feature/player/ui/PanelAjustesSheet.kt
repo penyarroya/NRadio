@@ -95,7 +95,7 @@ internal fun PanelAjustesContenido(
     ) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("Configuración del Receptor", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
-            TextButton(onClick = onCerrar) { Text("Listo", fontWeight = FontWeight.Bold) }
+            Button(onClick = onCerrar, shape = RoundedCornerShape(50), contentPadding = PaddingValues(horizontal = 20.dp, vertical = 8.dp)) { Text("✓ Listo", fontWeight = FontWeight.Bold) }
         }
 
         Text("ZONA DE RECEPCIÓN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)

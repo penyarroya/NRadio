@@ -62,13 +62,18 @@ class RadioPlayerViewModel @Inject constructor(
     val emisorasFiltradas: StateFlow<List<Emisora>> = combine(
         _todasEmisoras,
         favoritosRepo.observarIdsFavoritos(),
+        favoritosRepo.observarTodasFavoritas(),
         _bandaSeleccionada,
         _categoriaSeleccionada
-    ) { lista, favIds, banda, categoria ->
+    ) { lista, favIds, favGlobales, banda, categoria ->
+        if (categoria == "Favoritas") {
+            return@combine favGlobales
+                .filter { it.banda == banda }
+                .map { it.copy(esFavorita = true) }
+        }
         val mapeadas = lista.filter { it.banda == banda }.map { it.copy(esFavorita = it.id in favIds) }
         when (categoria) {
             "Todas" -> mapeadas
-            "Favoritas" -> mapeadas.filter { it.esFavorita }
             "Noticias" -> mapeadas.filter { listOf("noticia", "news", "info", "talk", "deport", "sport").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
             "Música" -> mapeadas.filter { listOf("music", "música", "musica", "pop", "hits", "dance", "latino", "top", "40", "dial", "europa", "kiss", "icat").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
             "Rock" -> mapeadas.filter { listOf("rock", "metal", "indie", "alternat").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }

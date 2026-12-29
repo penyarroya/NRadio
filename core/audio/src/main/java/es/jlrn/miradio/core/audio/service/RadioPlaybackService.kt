@@ -141,10 +141,7 @@ class RadioPlaybackService : MediaLibraryService() {
                         crearCarpeta("cat_am", "Banda AM / Onda Media")
                     )
                     "cat_presintonias" -> favoritosRepo.observarPresintonias().first().toSortedMap().map { (slot, em) -> em.aMediaItemAuto("P$slot · ${em.nombre}") }
-                    "cat_favoritas" -> {
-                        val favIds = favoritosRepo.observarIdsFavoritos().first()
-                        emisorasRepo.obtenerEmisoras().first().filter { it.id in favIds }.map { it.aMediaItemAuto() }
-                    }
+                    "cat_favoritas" -> favoritosRepo.observarTodasFavoritas().first().map { it.aMediaItemAuto() }
                     "cat_fm" -> emisorasRepo.obtenerEmisoras().first().filter { it.banda == BandaRadio.FM }.take(40).map { it.aMediaItemAuto() }
                     "cat_am" -> emisorasRepo.obtenerEmisoras().first().filter { it.banda == BandaRadio.AM }.map { it.aMediaItemAuto() }
                     else -> emptyList()
