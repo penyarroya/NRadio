@@ -5,9 +5,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,9 +30,7 @@ internal fun PanelAjustesContenido(
     onSelectTimer: (Int?) -> Unit,
     onCerrar: () -> Unit
 ) {
-    var dialogoPais by remember { mutableStateOf(false) }
-    var dialogoCom by remember { mutableStateOf(false) }
-    var dialogoProv by remember { mutableStateOf(false) }
+    var dialogoActivo by remember { mutableStateOf<String?>(null) }
 
     val paises = listOf(
         "ES" to "🇪🇸 España",
@@ -40,37 +40,48 @@ internal fun PanelAjustesContenido(
         "AR" to "🇦🇷 Argentina",
         "MX" to "🇲🇽 México"
     )
+    val opcionesTimer = listOf(
+        null to "Desactivado",
+        15 to "15 minutos",
+        30 to "30 minutos",
+        60 to "60 minutos"
+    )
 
-    if (dialogoPais) {
-        DialogoListaSeleccion(
+    when (dialogoActivo) {
+        "PAIS" -> DialogoListaSeleccion(
             titulo = "Seleccionar País",
             opciones = paises.map { it.second },
             seleccionada = paises.find { it.first == paisSel }?.second ?: paisSel,
-            onElegir = { elegido ->
-                paises.find { it.second == elegido }?.first?.let { onSelectPais(it) }
-                dialogoPais = false
-            },
-            onCerrar = { dialogoPais = false }
+            onElegir = { elegido -> paises.find { it.second == elegido }?.first?.let(onSelectPais); dialogoActivo = null },
+            onCerrar = { dialogoActivo = null }
         )
-    }
-
-    if (dialogoCom) {
-        DialogoListaSeleccion(
+        "CCAA" -> DialogoListaSeleccion(
             titulo = "Comunidad Autónoma (19)",
             opciones = GeografiaEspana.listaComunidades,
             seleccionada = comunidadSel,
-            onElegir = { onSelectComunidad(it); dialogoCom = false },
-            onCerrar = { dialogoCom = false }
+            onElegir = { onSelectComunidad(it); dialogoActivo = null },
+            onCerrar = { dialogoActivo = null }
         )
-    }
-
-    if (dialogoProv) {
-        DialogoListaSeleccion(
+        "PROV" -> DialogoListaSeleccion(
             titulo = "Provincia de $comunidadSel",
             opciones = GeografiaEspana.provinciasDe(comunidadSel),
             seleccionada = provinciaSel,
-            onElegir = { onSelectProvincia(it); dialogoProv = false },
-            onCerrar = { dialogoProv = false }
+            onElegir = { onSelectProvincia(it); dialogoActivo = null },
+            onCerrar = { dialogoActivo = null }
+        )
+        "EQ" -> DialogoListaSeleccion(
+            titulo = "Perfil de Ecualizador DSP",
+            opciones = PerfilEcualizador.entries.map { it.name },
+            seleccionada = perfilEq.name,
+            onElegir = { nombre -> PerfilEcualizador.entries.find { it.name == nombre }?.let(onSelectEq); dialogoActivo = null },
+            onCerrar = { dialogoActivo = null }
+        )
+        "TIMER" -> DialogoListaSeleccion(
+            titulo = "Temporizador de Apagado",
+            opciones = opcionesTimer.map { it.second },
+            seleccionada = opcionesTimer.find { it.first == minutosApagado }?.second ?: "Desactivado",
+            onElegir = { etiq -> opcionesTimer.find { it.second == etiq }?.let { onSelectTimer(it.first) }; dialogoActivo = null },
+            onCerrar = { dialogoActivo = null }
         )
     }
 
@@ -80,45 +91,72 @@ internal fun PanelAjustesContenido(
             .navigationBarsPadding()
             .padding(horizontal = 20.dp, vertical = 8.dp)
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("Configuración del Receptor", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             TextButton(onClick = onCerrar) { Text("Listo", fontWeight = FontWeight.Bold) }
         }
 
         Text("ZONA DE RECEPCIÓN", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
 
-        OutlinedButton(onClick = { dialogoPais = true }, modifier = Modifier.fillMaxWidth()) {
-            Text("País: ${paises.find { it.first == paisSel }?.second ?: paisSel}", fontWeight = FontWeight.Bold)
-        }
+        TarjetaDesplegable(
+            etiqueta = "País",
+            valorActual = paises.find { it.first == paisSel }?.second ?: paisSel,
+            onClick = { dialogoActivo = "PAIS" }
+        )
 
         if (paisSel == "ES") {
-            OutlinedButton(onClick = { dialogoCom = true }, modifier = Modifier.fillMaxWidth()) {
-                Text("Comunidad Autónoma: $comunidadSel", fontWeight = FontWeight.Bold)
-            }
-
+            TarjetaDesplegable(
+                etiqueta = "Comunidad Autónoma",
+                valorActual = comunidadSel,
+                onClick = { dialogoActivo = "CCAA" }
+            )
             if (comunidadSel != "Todas" && comunidadSel != "Nacional") {
-                FilledTonalButton(onClick = { dialogoProv = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Provincia: $provinciaSel", fontWeight = FontWeight.Bold)
-                }
+                TarjetaDesplegable(
+                    etiqueta = "Provincia",
+                    valorActual = provinciaSel,
+                    onClick = { dialogoActivo = "PROV" }
+                )
             }
         }
 
-        Text("ECUALIZADOR DE AUDIO (DSP)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            PerfilEcualizador.entries.forEach { p ->
-                FilterChip(selected = perfilEq == p, onClick = { onSelectEq(p) }, label = { Text(p.name, style = MaterialTheme.typography.labelSmall) })
-            }
-        }
+        Spacer(modifier = Modifier.height(4.dp))
+        Text("SONIDO Y TEMPORIZADOR", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
 
-        Text("TEMPORIZADOR DE APAGADO", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(null to "Off", 15 to "15m", 30 to "30m", 60 to "60m").forEach { (mins, etiq) ->
-                FilterChip(selected = minutosApagado == mins, onClick = { onSelectTimer(mins) }, label = { Text(etiq) })
+        TarjetaDesplegable(
+            etiqueta = "Ecualizador DSP",
+            valorActual = perfilEq.name,
+            onClick = { dialogoActivo = "EQ" }
+        )
+
+        TarjetaDesplegable(
+            etiqueta = "Apagado automático",
+            valorActual = opcionesTimer.find { it.first == minutosApagado }?.second ?: "Desactivado",
+            onClick = { dialogoActivo = "TIMER" }
+        )
+
+        Spacer(modifier = Modifier.height(14.dp))
+    }
+}
+
+@Composable
+private fun TarjetaDesplegable(etiqueta: String, valorActual: String, onClick: () -> Unit) {
+    OutlinedCard(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column {
+                Text(etiqueta, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(valorActual, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             }
+            Text("▾", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
         }
-        Spacer(modifier = Modifier.height(12.dp))
     }
 }
 
