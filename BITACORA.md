@@ -129,3 +129,8 @@
 ## Corrección de Estado del Desplegable de Géneros (6.5 · 29/12/2026)
 * **Separación Clara de Pestañas:** Al seleccionar Favoritas, Recientes o Grabaciones, el selector desplegable de géneros se restablece a Todas ▾ sin arrastrar el nombre de la pestaña activa.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v6.5.apk (ersionCode = 49).
+---
+
+## Auditoría y Reparación Integral del Catálogo (6.7 · 29/12/2026)
+* **Verificación HTTP 200 en todo el Catálogo:** Test automatizado sobre todas las emisoras FM y AM/OM de emisoras_default.json y sustitución de flujos caídos por endpoints activos verificados (lastcheckok=1).
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v6.7.apk (ersionCode = 51).
