@@ -48,6 +48,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
 
     var mostrarAjustes by remember { mutableStateOf(false) }
     var mostrarBuscador by remember { mutableStateOf(false) }
+    var menuGenero by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
 
     val emisoraActivaId = estado.emisoraActiva()?.id
@@ -60,7 +61,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
         }
     }
 
-    val categorias = listOf("Todas", "Favoritas", "Recientes", "Grabaciones", "Generalista", "Noticias", "Música", "Rock", "Cultura")
+    val generosDisponibles = listOf("Todas", "Generalista", "Noticias", "Deportes", "Música", "Pop / Hits", "Rock", "Clásica / Jazz", "Cultura", "Local")
 
     if (mostrarAjustes) {
         ModalBottomSheet(onDismissRequest = { mostrarAjustes = false }) {
@@ -171,9 +172,27 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                     shape = RoundedCornerShape(12.dp)
                 )
             }
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                items(categorias) { cat ->
-                    FilterChip(selected = categoria == cat, onClick = { viewModel.seleccionarCategoria(cat) }, label = { Text(cat) })
+            val esGenero = categoria in generosDisponibles
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                item {
+                    Box {
+                        FilterChip(
+                            selected = esGenero,
+                            onClick = { menuGenero = true },
+                            label = { Text(if (categoria == "Todas") "Todas ▾" else "$categoria ▾", fontWeight = FontWeight.Bold) }
+                        )
+                        DropdownMenu(expanded = menuGenero, onDismissRequest = { menuGenero = false }) {
+                            generosDisponibles.forEach { gen ->
+                                DropdownMenuItem(
+                                    text = { Text(if (gen == "Todas") "Todas las emisoras" else gen, fontWeight = if (categoria == gen) FontWeight.Bold else FontWeight.Normal) },
+                                    onClick = { viewModel.seleccionarCategoria(gen); menuGenero = false }
+                                )
+                            }
+                        }
+                    }
+                }
+                items(listOf("Favoritas", "Recientes", "Grabaciones")) { tab ->
+                    FilterChip(selected = categoria == tab, onClick = { viewModel.seleccionarCategoria(tab) }, label = { Text(tab) })
                 }
             }
             LazyColumn(

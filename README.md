@@ -1,4 +1,4 @@
-# NRadio (v5.7) — Receptor Profesional AM/FM y Digital para Android
+# NRadio (v5.8) — Receptor Profesional AM/FM y Digital para Android
 
 **NRadio** es un sintonizador de radio en directo **AM (Onda Media)**, **FM** y **Streaming Digital** desarrollado íntegramente en **Kotlin** y **Jetpack Compose** bajo una arquitectura **Modulith** desacoplada, preparado tanto para dispositivos móviles Android como para **Android Auto**.
 
@@ -51,5 +51,5 @@ El proyecto incluye el script **`deploy.ps1`** para automatizar la verificación
 
 1. Compila las variantes `Debug` (instalándola en el emulador/dispositivo conectado) y `Release` firmada con clave RSA-2048.
 2. Verifica que `BUILD SUCCESSFUL` se cumpla antes de realizar ninguna operación Git.
-3. Genera el artefacto listo para producción en `app/build/outputs/apk/release/NRadio-v5.7.apk`.
+3. Genera el artefacto listo para producción en `app/build/outputs/apk/release/NRadio-v5.8.apk`.
 4. Ejecuta `git add`, `git commit` y `git push origin main`.

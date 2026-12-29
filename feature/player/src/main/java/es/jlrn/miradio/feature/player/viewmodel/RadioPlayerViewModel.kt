@@ -99,11 +99,15 @@ class RadioPlayerViewModel @Inject constructor(
         val mapeadas = lista.filter { it.banda == banda }.map { it.copy(esFavorita = it.id in favIds) }
         when (categoria) {
             "Todas" -> mapeadas
-            "Noticias" -> mapeadas.filter { listOf("noticia", "news", "info", "talk", "deport", "sport").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
-            "Música" -> mapeadas.filter { listOf("music", "música", "musica", "pop", "hits", "dance", "latino", "top", "40", "dial", "europa", "kiss", "icat").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
-            "Rock" -> mapeadas.filter { listOf("rock", "metal", "indie", "alternat").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
-            "Cultura" -> mapeadas.filter { listOf("cultur", "clasic", "clásic", "classic", "jazz", "radio 3", "rne 2").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
             "Generalista" -> mapeadas.filter { listOf("general", "talk", "ser", "cope", "onda cero", "rac1", "rne", "catalunya").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Noticias" -> mapeadas.filter { listOf("noticia", "news", "info", "actualidad", "24h", "radio 5").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Deportes" -> mapeadas.filter { listOf("deport", "sport", "marca", "esport", "gol", "futbol").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Música" -> mapeadas.filter { listOf("music", "música", "musica", "pop", "hits", "dance", "latino", "top", "40", "dial", "europa", "kiss", "icat", "flaix").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Pop / Hits" -> mapeadas.filter { listOf("pop", "hits", "top", "40", "europa", "kiss", "cadena 100", "dial", "flaix").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Rock" -> mapeadas.filter { listOf("rock", "metal", "indie", "alternat").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Clásica / Jazz" -> mapeadas.filter { listOf("clasic", "clásic", "classic", "jazz", "opera", "sinfonic", "rne 2", "catalunya musica").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Cultura" -> mapeadas.filter { listOf("cultur", "radio 3", "arte", "literatura", "icat", "educa").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) } }
+            "Local" -> mapeadas.filter { listOf("local", "municipal", "cornella", "sabadell", "terrassa", "badalona", "comarcal").any { k -> it.genero.contains(k, true) || it.nombre.contains(k, true) || it.provincia.contains(k, true) } }
             else -> mapeadas.filter { it.genero.contains(categoria, ignoreCase = true) }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())

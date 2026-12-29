@@ -99,3 +99,8 @@
 ## Flujo Reactivo y Blindaje de Grabaciones (5.7 · 29/12/2026)
 * **Refresco Instantáneo al Eliminar:** Inclusión de _grabaciones dentro de combine() en RadioPlayerViewModel y blindaje en GrabadorRadio para evitar archivos vacíos de 0 bytes.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.7.apk (ersionCode = 41).
+---
+
+## Barra Compacta con Desplegable de Géneros (5.8 · 29/12/2026)
+* **Menú Desplegable Todas ▾:** Agrupación de los 9 géneros (*Generalista, Noticias, Deportes, Música, Pop / Hits, Rock, Clásica / Jazz, Cultura, Local*) en un desplegable junto a *Favoritas*, *Recientes* y *Grabaciones*, eliminando el desplazamiento horizontal excesivo.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.8.apk (ersionCode = 42).
