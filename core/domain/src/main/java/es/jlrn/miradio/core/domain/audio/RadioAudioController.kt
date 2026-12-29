@@ -8,8 +8,10 @@ import kotlinx.coroutines.flow.StateFlow
 interface RadioAudioController {
     val estado: StateFlow<EstadoReproduccion>
     val perfilEcualizador: StateFlow<PerfilEcualizador>
+    val auricularesConectados: StateFlow<Boolean>
     fun sintonizar(emisora: Emisora)
+    fun aplicarPerfilEcualizador(perfil: PerfilEcualizador)
+    fun alConectarAuriculares(accion: () -> Unit)
     fun alternarPlayPause()
     fun detener()
-    fun aplicarPerfilEcualizador(perfil: PerfilEcualizador)
 }

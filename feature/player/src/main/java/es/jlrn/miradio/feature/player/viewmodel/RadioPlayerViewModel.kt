@@ -4,10 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import es.jlrn.miradio.core.domain.audio.RadioAudioController
-import es.jlrn.miradio.core.domain.model.BandaRadio
-import es.jlrn.miradio.core.domain.model.Emisora
-import es.jlrn.miradio.core.domain.model.EstadoReproduccion
-import es.jlrn.miradio.core.domain.model.PerfilEcualizador
+import es.jlrn.miradio.core.domain.model.*
 import es.jlrn.miradio.core.domain.repository.EmisorasRepository
 import es.jlrn.miradio.core.domain.repository.FavoritosRepository
 import kotlinx.coroutines.Job
@@ -26,6 +23,13 @@ class RadioPlayerViewModel @Inject constructor(
 
     val estadoReproduccion: StateFlow<EstadoReproduccion> = audioController.estado
     val perfilEcualizador: StateFlow<PerfilEcualizador> = audioController.perfilEcualizador
+    val auricularesConectados: StateFlow<Boolean> = audioController.auricularesConectados
+
+    private val _autoPlayAuriculares = MutableStateFlow(true)
+    val autoPlayAuriculares: StateFlow<Boolean> = _autoPlayAuriculares.asStateFlow()
+
+    private val _radioEncendida = MutableStateFlow(true)
+    val radioEncendida: StateFlow<Boolean> = _radioEncendida.asStateFlow()
 
     private val _todasEmisoras = MutableStateFlow<List<Emisora>>(emptyList())
     private val _busqueda = MutableStateFlow("")
@@ -36,6 +40,9 @@ class RadioPlayerViewModel @Inject constructor(
 
     private val _paisSeleccionado = MutableStateFlow("ES")
     val paisSeleccionado: StateFlow<String> = _paisSeleccionado.asStateFlow()
+
+    private val _comunidadSeleccionada = MutableStateFlow("Todas")
+    val comunidadSeleccionada: StateFlow<String> = _comunidadSeleccionada.asStateFlow()
 
     private val _provinciaSeleccionada = MutableStateFlow("Todas")
     val provinciaSeleccionada: StateFlow<String> = _provinciaSeleccionada.asStateFlow()
@@ -58,9 +65,7 @@ class RadioPlayerViewModel @Inject constructor(
         _bandaSeleccionada,
         _categoriaSeleccionada
     ) { lista, favIds, banda, categoria ->
-        val mapeadas = lista
-            .filter { it.banda == banda }
-            .map { it.copy(esFavorita = it.id in favIds) }
+        val mapeadas = lista.filter { it.banda == banda }.map { it.copy(esFavorita = it.id in favIds) }
         when (categoria) {
             "Todas" -> mapeadas
             "Favoritas" -> mapeadas.filter { it.esFavorita }
@@ -72,7 +77,7 @@ class RadioPlayerViewModel @Inject constructor(
             else -> mapeadas.filter { it.genero.contains(categoria, ignoreCase = true) }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
+    private var ultimaEmisora: Emisora? = null
     private var jobCargaZona: Job? = null
     private var jobBusqueda: Job? = null
     private var jobTimer: Job? = null
@@ -82,12 +87,19 @@ class RadioPlayerViewModel @Inject constructor(
     init {
         cargarCatalogo()
         observarAutorreparacion()
+        audioController.alConectarAuriculares {
+            if (_autoPlayAuriculares.value) {
+                _radioEncendida.value = true
+                val objetivo = ultimaEmisora ?: _todasEmisoras.value.firstOrNull()
+                if (objetivo != null) sintonizar(objetivo)
+            }
+        }
     }
 
     private fun cargarCatalogo() {
         jobCargaZona?.cancel()
         jobCargaZona = viewModelScope.launch {
-            emisorasRepo.obtenerEmisoras(_paisSeleccionado.value, _provinciaSeleccionada.value).collect { lista ->
+            emisorasRepo.obtenerEmisoras(_paisSeleccionado.value, _comunidadSeleccionada.value, _provinciaSeleccionada.value).collect { lista ->
                 if (_busqueda.value.isBlank()) _todasEmisoras.value = lista
             }
         }
@@ -96,27 +108,43 @@ class RadioPlayerViewModel @Inject constructor(
     private fun observarAutorreparacion() {
         viewModelScope.launch {
             estadoReproduccion.collect { st ->
-                if (st is EstadoReproduccion.Error) {
+                if (st is EstadoReproduccion.Error && _radioEncendida.value) {
                     val fallida = st.emisora ?: return@collect
                     if (ultimoIdAutorreparado != fallida.id) {
                         ultimoIdAutorreparado = fallida.id
                         val alternativas = emisorasRepo.buscarEmisoras(fallida.nombre)
-                        val nuevaUrl = alternativas.firstOrNull {
-                            it.streamUrl != fallida.streamUrl && it.streamUrl.startsWith("http", true)
-                        }?.streamUrl
-                        if (nuevaUrl != null) {
-                            audioController.sintonizar(fallida.copy(streamUrl = nuevaUrl))
-                        }
+                        val nuevaUrl = alternativas.firstOrNull { it.streamUrl != fallida.streamUrl && it.streamUrl.startsWith("http", true) }?.streamUrl
+                        if (nuevaUrl != null) audioController.sintonizar(fallida.copy(streamUrl = nuevaUrl))
                     }
-                } else if (st is EstadoReproduccion.Reproduciendo) {
-                    ultimoIdAutorreparado = null
-                }
+                } else if (st is EstadoReproduccion.Reproduciendo) ultimoIdAutorreparado = null
             }
         }
     }
 
+    fun alternarEncendido() {
+        val nuevoEstado = !_radioEncendida.value
+        _radioEncendida.value = nuevoEstado
+        if (!nuevoEstado) {
+            jobScan?.cancel()
+            _escaneando.value = false
+            audioController.detener()
+        } else {
+            val objetivo = ultimaEmisora ?: emisorasFiltradas.value.firstOrNull() ?: _todasEmisoras.value.firstOrNull()
+            if (objetivo != null) sintonizar(objetivo)
+        }
+    }
+
+    fun setAutoPlayAuriculares(activo: Boolean) { _autoPlayAuriculares.value = activo }
+
     fun seleccionarPais(codigoPais: String) {
         _paisSeleccionado.value = codigoPais
+        _comunidadSeleccionada.value = "Todas"
+        _provinciaSeleccionada.value = "Todas"
+        cargarCatalogo()
+    }
+
+    fun seleccionarComunidad(comunidad: String) {
+        _comunidadSeleccionada.value = comunidad
         _provinciaSeleccionada.value = "Todas"
         cargarCatalogo()
     }
@@ -142,44 +170,35 @@ class RadioPlayerViewModel @Inject constructor(
         }
     }
 
-    fun seleccionarCategoria(categoria: String) {
-        _categoriaSeleccionada.value = categoria
-    }
+    fun seleccionarCategoria(categoria: String) { _categoriaSeleccionada.value = categoria }
 
     fun moverDial(nuevaFreq: Float) {
-        _frecuenciaDial.value = if (_bandaSeleccionada.value == BandaRadio.FM) {
-            (nuevaFreq * 10).toInt() / 10f
-        } else {
-            ((nuevaFreq / 9f).toInt() * 9f).coerceIn(530f, 1700f)
-        }
+        _frecuenciaDial.value = if (_bandaSeleccionada.value == BandaRadio.FM) (nuevaFreq * 10).toInt() / 10f else ((nuevaFreq / 9f).toInt() * 9f).coerceIn(530f, 1700f)
     }
 
     fun sintonizarPorDial(freqObjetivo: Float) {
-        val baseScan = emisorasFiltradas.value.ifEmpty { _todasEmisoras.value }; val candidatas = baseScan.filter { it.banda == _bandaSeleccionada.value }
-        val masCercana = candidatas.minByOrNull { abs(it.frecuenciaNumerica - freqObjetivo) }
-        if (masCercana != null) sintonizar(masCercana)
+        val candidatas = _todasEmisoras.value.filter { it.banda == _bandaSeleccionada.value }
+        candidatas.minByOrNull { abs(it.frecuenciaNumerica - freqObjetivo) }?.let { sintonizar(it) }
     }
 
     fun sintonizar(emisora: Emisora) {
+        _radioEncendida.value = true
+        ultimaEmisora = emisora
         _bandaSeleccionada.value = emisora.banda
         _frecuenciaDial.value = emisora.frecuenciaNumerica
         audioController.sintonizar(emisora)
     }
 
-    fun alternarFavorito(emisora: Emisora) {
-        viewModelScope.launch { favoritosRepo.alternarFavorito(emisora) }
-    }
+    fun alternarFavorito(emisora: Emisora) { viewModelScope.launch { favoritosRepo.alternarFavorito(emisora) } }
 
     fun programarApagado(minutos: Int?) {
         jobTimer?.cancel()
         _minutosApagado.value = minutos
         if (minutos != null && minutos > 0) {
             jobTimer = viewModelScope.launch {
-                for (m in minutos downTo 1) {
-                    _minutosApagado.value = m
-                    delay(60_000L)
-                }
+                for (m in minutos downTo 1) { _minutosApagado.value = m; delay(60_000L) }
                 _minutosApagado.value = null
+                _radioEncendida.value = false
                 audioController.detener()
             }
         }
@@ -188,17 +207,13 @@ class RadioPlayerViewModel @Inject constructor(
     fun iniciarBarridoAutomatico(haciaArriba: Boolean) {
         jobScan?.cancel()
         val bandaActual = _bandaSeleccionada.value
-        val baseScan = emisorasFiltradas.value.ifEmpty { _todasEmisoras.value }; val candidatas = baseScan
-            .filter { it.banda == bandaActual }
-            .sortedBy { it.frecuenciaNumerica }
+        val baseScan = emisorasFiltradas.value.ifEmpty { _todasEmisoras.value }
+        val candidatas = baseScan.filter { it.banda == bandaActual }.sortedBy { it.frecuenciaNumerica }
         if (candidatas.isEmpty()) return
 
         val freqInicio = _frecuenciaDial.value
-        val destino = if (haciaArriba) {
-            candidatas.firstOrNull { it.frecuenciaNumerica > freqInicio + 0.05f } ?: candidatas.first()
-        } else {
-            candidatas.lastOrNull { it.frecuenciaNumerica < freqInicio - 0.05f } ?: candidatas.last()
-        }
+        val destino = if (haciaArriba) candidatas.firstOrNull { it.frecuenciaNumerica > freqInicio + 0.05f } ?: candidatas.first()
+        else candidatas.lastOrNull { it.frecuenciaNumerica < freqInicio - 0.05f } ?: candidatas.last()
 
         jobScan = viewModelScope.launch {
             _escaneando.value = true
@@ -217,5 +232,5 @@ class RadioPlayerViewModel @Inject constructor(
 
     fun cambiarPerfilEcualizador(perfil: PerfilEcualizador) = audioController.aplicarPerfilEcualizador(perfil)
     fun alternarPlayPause() = audioController.alternarPlayPause()
-    fun detener() = audioController.detener()
+    fun detener() { _radioEncendida.value = false; audioController.detener() }
 }

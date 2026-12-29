@@ -12,6 +12,7 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import dagger.hilt.android.qualifiers.ApplicationContext
 import es.jlrn.miradio.core.audio.dsp.EcualizadorHardware
+import es.jlrn.miradio.core.audio.hardware.DetectorAuriculares
 import es.jlrn.miradio.core.audio.service.RadioPlaybackService
 import es.jlrn.miradio.core.domain.audio.RadioAudioController
 import es.jlrn.miradio.core.domain.model.Emisora
@@ -26,7 +27,8 @@ import javax.inject.Singleton
 @Singleton
 internal class RadioAudioControllerImpl @Inject constructor(
     @ApplicationContext private val context: Context,
-    private val ecualizador: EcualizadorHardware
+    private val ecualizador: EcualizadorHardware,
+    private val detectorAuriculares: DetectorAuriculares
 ) : RadioAudioController {
 
     private val _estado = MutableStateFlow<EstadoReproduccion>(EstadoReproduccion.Detenido)
@@ -34,6 +36,7 @@ internal class RadioAudioControllerImpl @Inject constructor(
 
     private val _perfilEcualizador = MutableStateFlow(PerfilEcualizador.PLANA)
     override val perfilEcualizador: StateFlow<PerfilEcualizador> = _perfilEcualizador.asStateFlow()
+    override val auricularesConectados: StateFlow<Boolean> = detectorAuriculares.auricularesConectados
 
     private var mediaController: MediaController? = null
     private var emisoraActual: Emisora? = null
@@ -124,6 +127,8 @@ internal class RadioAudioControllerImpl @Inject constructor(
             conectarServicio()
         }
     }
+
+    override fun alConectarAuriculares(accion: () -> Unit) = detectorAuriculares.alConectarAuriculares(accion)
 
     override fun aplicarPerfilEcualizador(perfil: PerfilEcualizador) {
         _perfilEcualizador.value = perfil

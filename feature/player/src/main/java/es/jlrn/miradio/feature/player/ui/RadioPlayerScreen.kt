@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
@@ -20,7 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import es.jlrn.miradio.core.domain.model.Emisora
 import es.jlrn.miradio.core.domain.model.EstadoReproduccion
-import es.jlrn.miradio.core.domain.model.PerfilEcualizador
 import es.jlrn.miradio.feature.player.viewmodel.RadioPlayerViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -36,22 +36,51 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val perfilEq by viewModel.perfilEcualizador.collectAsState()
     val escaneando by viewModel.escaneando.collectAsState()
     val paisSel by viewModel.paisSeleccionado.collectAsState()
+    val comSel by viewModel.comunidadSeleccionada.collectAsState()
     val provSel by viewModel.provinciaSeleccionada.collectAsState()
+    val radioEncendida by viewModel.radioEncendida.collectAsState()
+    val auricularesConectados by viewModel.auricularesConectados.collectAsState()
+    val autoPlayAur by viewModel.autoPlayAuriculares.collectAsState()
 
-    var mostrarMenuTimer by remember { mutableStateOf(false) }
-    var mostrarMenuEq by remember { mutableStateOf(false) }
+    var enPortadaConfig by remember { mutableStateOf(true) }
     var mostrarBuscador by remember { mutableStateOf(false) }
-    var menuPais by remember { mutableStateOf(false) }
-    var menuProv by remember { mutableStateOf(false) }
+
+    if (enPortadaConfig) {
+        PantallaInicioConfig(
+            paisSel = paisSel,
+            comunidadSel = comSel,
+            provinciaSel = provSel,
+            perfilEq = perfilEq,
+            minutosApagado = minutosApagado,
+            auricularesConectados = auricularesConectados,
+            autoPlayAuriculares = autoPlayAur,
+            totalEmisoras = emisoras.size,
+            onSelectPais = viewModel::seleccionarPais,
+            onSelectComunidad = viewModel::seleccionarComunidad,
+            onSelectProvincia = viewModel::seleccionarProvincia,
+            onSelectEq = viewModel::cambiarPerfilEcualizador,
+            onSelectTimer = viewModel::programarApagado,
+            onToggleAutoPlayAuriculares = viewModel::setAutoPlayAuriculares,
+            onEntrarRadio = { enPortadaConfig = false }
+        )
+        return
+    }
 
     val categorias = listOf("Todas", "Favoritas", "Generalista", "Noticias", "Música", "Rock", "Cultura")
-    val paises = listOf("ES" to "🇪🇸 España", "FR" to "🇫🇷 Francia", "GB" to "🇬🇧 Reino Unido", "US" to "🇺🇸 EE.UU.", "AR" to "🇦🇷 Argentina", "MX" to "🇲🇽 México")
-    val provinciasEs = listOf("Todas", "Nacional", "Cataluña", "Madrid", "Andalucía", "Valencia", "Galicia", "País Vasco", "Aragón", "Castilla y León", "Canarias", "Murcia", "Baleares")
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("NRadio", fontWeight = FontWeight.ExtraBold) },
+                title = {
+                    Column {
+                        Text("NRadio", fontWeight = FontWeight.ExtraBold)
+                        val subZona = if (paisSel != "ES") paisSel else if (provSel != "Todas") provSel else comSel
+                        Text(subZona, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    }
+                },
+                navigationIcon = {
+                    TextButton(onClick = { enPortadaConfig = true }) { Text("← Ajustes", fontWeight = FontWeight.Bold) }
+                },
                 actions = {
                     IconButton(onClick = { mostrarBuscador = !mostrarBuscador; if (!mostrarBuscador) viewModel.onBusquedaCambio("") }) {
                         val colorIcono = MaterialTheme.colorScheme.onSurface
@@ -67,29 +96,22 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                             }
                         }
                     }
-                    Box {
-                        TextButton(onClick = { mostrarMenuEq = true }) { Text("EQ: ${perfilEq.name}") }
-                        DropdownMenu(expanded = mostrarMenuEq, onDismissRequest = { mostrarMenuEq = false }) {
-                            PerfilEcualizador.entries.forEach { perfil ->
-                                DropdownMenuItem(text = { Text(perfil.name) }, onClick = { viewModel.cambiarPerfilEcualizador(perfil); mostrarMenuEq = false })
-                            }
-                        }
-                    }
-                    Box {
-                        TextButton(onClick = { mostrarMenuTimer = true }) {
-                            Text(if (minutosApagado != null) "Off: ${minutosApagado}m" else "Timer")
-                        }
-                        DropdownMenu(expanded = mostrarMenuTimer, onDismissRequest = { mostrarMenuTimer = false }) {
-                            DropdownMenuItem(text = { Text("Desactivar") }, onClick = { viewModel.programarApagado(null); mostrarMenuTimer = false })
-                            DropdownMenuItem(text = { Text("15 minutos") }, onClick = { viewModel.programarApagado(15); mostrarMenuTimer = false })
-                            DropdownMenuItem(text = { Text("30 minutos") }, onClick = { viewModel.programarApagado(30); mostrarMenuTimer = false })
-                            DropdownMenuItem(text = { Text("60 minutos") }, onClick = { viewModel.programarApagado(60); mostrarMenuTimer = false })
-                        }
+                    Button(
+                        onClick = viewModel::alternarEncendido,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (radioEncendida) Color(0xFF00C853) else Color(0xFFD32F2F),
+                            contentColor = Color.White
+                        ),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(end = 8.dp).height(34.dp),
+                        shape = RoundedCornerShape(50)
+                    ) {
+                        Text(if (radioEncendida) "⏻ ON" else "⏻ OFF", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black)
                     }
                 }
             )
         },
-        bottomBar = { ReproductorInferior(estado, viewModel::alternarPlayPause, viewModel::detener) }
+        bottomBar = { if (radioEncendida) ReproductorInferior(estado, viewModel::alternarPlayPause, viewModel::detener) }
     ) { padding ->        Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -97,7 +119,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
             PanelDialAnalogico(
                 banda = banda,
                 frecuencia = frecuenciaDial,
-                enDirecto = estado is EstadoReproduccion.Reproduciendo,
+                enDirecto = radioEncendida && estado is EstadoReproduccion.Reproduciendo,
                 onCambioBanda = viewModel::cambiarBanda,
                 onCambioFrecuencia = viewModel::moverDial,
                 onSoltarDial = viewModel::sintonizarPorDial,
@@ -115,26 +137,6 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                     shape = RoundedCornerShape(12.dp)
                 )
             }
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box {
-                    AssistChip(onClick = { menuPais = true }, label = { Text(paises.find { it.first == paisSel }?.second ?: paisSel, fontWeight = FontWeight.Bold) })
-                    DropdownMenu(expanded = menuPais, onDismissRequest = { menuPais = false }) {
-                        paises.forEach { (cod, nom) ->
-                            DropdownMenuItem(text = { Text(nom) }, onClick = { viewModel.seleccionarPais(cod); menuPais = false })
-                        }
-                    }
-                }
-                if (paisSel == "ES") {
-                    Box {
-                        AssistChip(onClick = { menuProv = true }, label = { Text("Prov: $provSel", fontWeight = FontWeight.Bold) })
-                        DropdownMenu(expanded = menuProv, onDismissRequest = { menuProv = false }) {
-                            provinciasEs.forEach { p ->
-                                DropdownMenuItem(text = { Text(p) }, onClick = { viewModel.seleccionarProvincia(p); menuProv = false })
-                            }
-                        }
-                    }
-                }
-            }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(categorias) { cat ->
                     FilterChip(selected = categoria == cat, onClick = { viewModel.seleccionarCategoria(cat) }, label = { Text(cat) })
@@ -148,7 +150,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 items(emisoras) { emisora ->
                     TarjetaEmisora(
                         emisora = emisora,
-                        seleccionada = estado.emisoraActiva()?.id == emisora.id,
+                        seleccionada = radioEncendida && estado.emisoraActiva()?.id == emisora.id,
                         onClick = { viewModel.sintonizar(emisora) },
                         onToggleFav = { viewModel.alternarFavorito(emisora) }
                     )

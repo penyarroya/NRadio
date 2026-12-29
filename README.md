@@ -1,8 +1,9 @@
-# NRadio (v3.6)
+# NRadio (v4.0)
 
-Sintonizador FM/AM para Android en Kotlin y Compose.
+Receptor profesional FM/AM para Android en Kotlin y Jetpack Compose (Arquitectura Modulith).
 
-* Dial Canvas FM/AM con barrido SCAN y vibracion
-* Filtro por Pais y Comunidad autonoma
-* Ecualizador DSP y soporte Android Auto
-* APK: app/build/outputs/apk/release/NRadio-v3.6.apk
+* Centro de Control + Sintonizador Despejado con boton ON/OFF
+* Mapa Territorial Completo: 19 Autonomias y 52 Provincias
+* Deteccion inteligente de Auriculares (Auto-Play cable/Bluetooth)
+* Dial Canvas FM/AM con barrido SCAN, Ecualizador DSP y Android Auto
+* APK Release: app/build/outputs/apk/release/NRadio-v4.0.apk
