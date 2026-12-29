@@ -79,3 +79,8 @@
 ## Separación de Historial y Grabaciones (5.3 · 29/12/2026)
 * **Historial Limpio:** Exclusión automática de archivos locales (ec_) en Recientes y purga retroactiva al cargar el historial.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.3.apk (ersionCode = 37).
+---
+
+## Preservación de URI Local en MediaLibrarySession (5.4 · 29/12/2026)
+* **Reproducción Garantizada de Grabaciones:** Implementación explícita de onAddMediaItems en RadioPlaybackService y construcción de MediaItem con Uri.parse() para preservar esquemas content:// en Media3.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.4.apk (ersionCode = 38).
