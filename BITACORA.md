@@ -124,3 +124,8 @@
 ## Integración de Catálogo Abierto TDTChannels (6.4 · 29/12/2026)
 * **Fuente Híbrida 100% Gratuita:** Incorporación de TdtChannelsParser para ingerir emisoras nacionales, autonómicas y locales de España verificadas diariamente (https://tdtchannels.com), manteniendo el catálogo curado en GitHub como capa primaria y Radio Browser como respaldo internacional.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v6.4.apk (ersionCode = 48).
+---
+
+## Corrección de Estado del Desplegable de Géneros (6.5 · 29/12/2026)
+* **Separación Clara de Pestañas:** Al seleccionar Favoritas, Recientes o Grabaciones, el selector desplegable de géneros se restablece a Todas ▾ sin arrastrar el nombre de la pestaña activa.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v6.5.apk (ersionCode = 49).

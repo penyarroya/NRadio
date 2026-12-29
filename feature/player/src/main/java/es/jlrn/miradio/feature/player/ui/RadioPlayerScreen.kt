@@ -179,7 +179,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                         FilterChip(
                             selected = esGenero,
                             onClick = { menuGenero = true },
-                            label = { Text(if (categoria == "Todas") "Todas ▾" else "$categoria ▾", fontWeight = FontWeight.Bold) }
+                            label = { Text(if (!esGenero || categoria == "Todas") "Todas ▾" else "$categoria ▾", fontWeight = FontWeight.Bold) }
                         )
                         DropdownMenu(expanded = menuGenero, onDismissRequest = { menuGenero = false }) {
                             generosDisponibles.forEach { gen ->
