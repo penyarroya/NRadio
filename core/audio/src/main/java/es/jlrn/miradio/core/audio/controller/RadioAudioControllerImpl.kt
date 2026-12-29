@@ -41,6 +41,8 @@ internal class RadioAudioControllerImpl @Inject constructor(
     override val auricularesConectados: StateFlow<Boolean> = detectorAuriculares.auricularesConectados
     override val grabando: StateFlow<Boolean> = grabadorRadio.grabando
     override val segundosGrabacion: StateFlow<Int> = grabadorRadio.segundosGrabacion
+    private val _metadatosDirecto = MutableStateFlow("")
+    override val metadatosDirecto: StateFlow<String> = _metadatosDirecto.asStateFlow()
 
     private var mediaController: MediaController? = null
     private var emisoraActual: Emisora? = null
@@ -104,6 +106,7 @@ internal class RadioAudioControllerImpl @Inject constructor(
         }
 
         emisoraActual = emisora
+        _metadatosDirecto.value = ""
         _estado.value = EstadoReproduccion.Cargando(emisora)
 
         val ejecutar = {
@@ -156,6 +159,7 @@ internal class RadioAudioControllerImpl @Inject constructor(
         grabadorRadio.detenerGrabacion()
         mediaController = null
         emisoraActual = null
+        _metadatosDirecto.value = ""
         _estado.value = EstadoReproduccion.Detenido
         try {
             context.stopService(Intent(context, RadioPlaybackService::class.java))

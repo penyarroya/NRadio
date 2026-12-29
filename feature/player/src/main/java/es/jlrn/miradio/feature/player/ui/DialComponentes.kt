@@ -29,6 +29,7 @@ internal fun PanelDialAnalogico(
     banda: BandaRadio,
     frecuencia: Float,
     enDirecto: Boolean,
+    metadatosDirecto: String = "",
     onCambioBanda: (BandaRadio) -> Unit,
     onCambioFrecuencia: (Float) -> Unit,
     onSoltarDial: (Float) -> Unit,

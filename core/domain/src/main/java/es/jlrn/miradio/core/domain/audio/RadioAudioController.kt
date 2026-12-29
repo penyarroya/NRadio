@@ -11,6 +11,7 @@ interface RadioAudioController {
     val auricularesConectados: StateFlow<Boolean>
     val grabando: StateFlow<Boolean>
     val segundosGrabacion: StateFlow<Int>
+    val metadatosDirecto: StateFlow<String>
     fun sintonizar(emisora: Emisora)
     fun aplicarPerfilEcualizador(perfil: PerfilEcualizador)
     fun alConectarAuriculares(accion: () -> Unit)

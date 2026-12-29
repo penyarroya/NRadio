@@ -154,3 +154,9 @@
 ## Bloqueo de Duplicados Externos Rotos (7.2 · 29/12/2026)
 * **Prioridad de Catálogo Curado.** Exclusión de fichas duplicadas externas con servidores caducados para *COPE Sevilla (99.6)*, *Radio Popular Herri Irratia (90.0)* y *Onda Vasca Gipuzkoa (106.9)*, garantizando reproducción HTTPS inmediata.
 * **Artefacto Release.** pp/build/outputs/apk/release/NRadio-v7.2.apk (ersionCode = 56).
+---
+
+## Vúmetro Estéreo LED y Metadatos ICY en Directo (7.3 · 29/12/2026)
+* **Vúmetro Estéreo L/R en Canvas:** Barras LED de 12 segmentos (verde/ámbar/rojo pico) integradas en el panel del dial analógico cuando la señal está en directo.
+* **Metadatos ICY / ID3 en Vivo:** Captura de Player.Listener.onMediaMetadataChanged para mostrar canción, artista o programa en tiempo real bajo el dial.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v7.3.apk (ersionCode = 57).

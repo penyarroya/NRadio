@@ -45,6 +45,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val idsFavoritos by viewModel.idsFavoritos.collectAsState()
     val grabando by viewModel.grabando.collectAsState()
     val segundosGrab by viewModel.segundosGrabacion.collectAsState()
+    val metadatosDirecto by viewModel.metadatosDirecto.collectAsState()
 
     var mostrarAjustes by remember { mutableStateOf(false) }
     var mostrarBuscador by remember { mutableStateOf(false) }
@@ -155,6 +156,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 banda = banda,
                 frecuencia = frecuenciaDial,
                 enDirecto = radioEncendida && estado is EstadoReproduccion.Reproduciendo,
+                metadatosDirecto = metadatosDirecto,
                 onCambioBanda = { if (!dialBloqueado) viewModel.cambiarBanda(it) },
                 onCambioFrecuencia = { if (!dialBloqueado) viewModel.moverDial(it) },
                 onSoltarDial = { if (!dialBloqueado) viewModel.sintonizarPorDial(it) },

@@ -26,6 +26,7 @@ class RadioPlayerViewModel @Inject constructor(
     val auricularesConectados: StateFlow<Boolean> = audioController.auricularesConectados
     val grabando: StateFlow<Boolean> = audioController.grabando
     val segundosGrabacion: StateFlow<Int> = audioController.segundosGrabacion
+    val metadatosDirecto: StateFlow<String> = audioController.metadatosDirecto
 
     private val _autoPlayAuriculares = MutableStateFlow(true)
     val autoPlayAuriculares: StateFlow<Boolean> = _autoPlayAuriculares.asStateFlow()
