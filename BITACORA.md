@@ -64,3 +64,8 @@
 ## Reproductor y Gestor Integrado de Grabaciones (5.0 · 29/12/2026)
 * **Pestaña Grabaciones:** Consulta directa a MediaStore (Music/NRadio/) para listar, reproducir con el Ecualizador DSP activo y eliminar (🗑) grabaciones sin salir de NRadio.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.0.apk (ersionCode = 34).
+---
+
+## Soporte Universal URI content:// y ile:// (5.1 · 29/12/2026)
+* **Reproducción Local de Grabaciones:** Incorporación de DefaultDataSource.Factory envolviendo OkHttpDataSource en RadioPlaybackService para reproducir tanto flujos remotos http/https (HLS/MP3) como archivos grabados localmente vía MediaStore (content://).
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.1.apk (ersionCode = 35).
