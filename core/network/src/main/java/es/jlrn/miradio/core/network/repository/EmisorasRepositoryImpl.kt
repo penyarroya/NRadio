@@ -197,7 +197,7 @@ internal class EmisorasRepositoryImpl @Inject constructor(
 
     private fun RadioStationDto.aDominio(codigoPais: String, comFiltro: String, provFiltro: String): Emisora? {
         val url = urlResuelta?.trim() ?: return null
-        if (activa != 1 || !url.startsWith("http", ignoreCase = true) || url.endsWith(".pls", true) || url.endsWith(".m3u", true) || url.endsWith(".html", true)) return null
+        if (activa != 1 || !url.startsWith("http", ignoreCase = true) || url.endsWith(".pls", true) || url.endsWith(".m3u", true) || url.endsWith(".html", true) || nombre.equals("Local News", ignoreCase = true)) return null
         val regexFm = Regex("""(\d{2,3}[.,]\d)\s*(FM|MHz)?""", RegexOption.IGNORE_CASE)
         val match = regexFm.find(nombre)
         val numFreq = match?.groupValues?.get(1)?.replace(',', '.')?.toFloatOrNull()
