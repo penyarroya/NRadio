@@ -74,3 +74,8 @@
 ## Contenedor MPEG-TS (.ts) para Grabaciones HLS y DefaultDataSource Verificado (5.2 · 29/12/2026)
 * **Compatibilidad Total de Grabación y Reproducción:** Las emisoras HLS (.m3u8) se guardan como .ts (udio/mp2t) y RadioPlaybackService usa DefaultDataSource.Factory para decodificar esquemas content:// y ile:// con ExoPlayer.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.2.apk (ersionCode = 36).
+---
+
+## Separación de Historial y Grabaciones (5.3 · 29/12/2026)
+* **Historial Limpio:** Exclusión automática de archivos locales (ec_) en Recientes y purga retroactiva al cargar el historial.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.3.apk (ersionCode = 37).

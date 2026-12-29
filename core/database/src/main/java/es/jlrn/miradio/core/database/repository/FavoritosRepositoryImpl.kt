@@ -28,7 +28,7 @@ internal class FavoritosRepositoryImpl @Inject constructor(
     private val recFile = File(context.filesDir, "historial_recientes.json")
 
     private val _favoritasGlobales = MutableStateFlow(cargarLista(favFile, esFav = true))
-    private val _recientes = MutableStateFlow(cargarLista(recFile, esFav = false))
+    private val _recientes = MutableStateFlow(cargarLista(recFile, esFav = false).filterNot { it.id.startsWith("rec_") })
 
     override fun observarIdsFavoritos(): Flow<Set<String>> =
         _favoritasGlobales.map { lista -> lista.map { it.id }.toSet() }

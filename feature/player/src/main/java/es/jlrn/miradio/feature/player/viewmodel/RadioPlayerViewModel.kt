@@ -232,7 +232,7 @@ class RadioPlayerViewModel @Inject constructor(
         _bandaSeleccionada.value = emisora.banda
         _frecuenciaDial.value = emisora.frecuenciaNumerica
         audioController.sintonizar(emisora)
-        viewModelScope.launch { favoritosRepo.registrarReciente(emisora) }
+        if (!emisora.id.startsWith("rec_")) { viewModelScope.launch { favoritosRepo.registrarReciente(emisora) } }
     }
 
     fun alternarFavorito(emisora: Emisora) { viewModelScope.launch { favoritosRepo.alternarFavorito(emisora) } }
