@@ -144,3 +144,8 @@
 ## Verificación HTTP 200 en Emisoras Autonómicas y Provinciales (7.0 · 29/12/2026)
 * **Catálogo 100% Operativo:** Actualización y validación activa de *COPE Sevilla*, *À Punt Ràdio*, *Radio Popular Herri Irratia* y *Onda Vasca Gipuzkoa* en emisoras_default.json.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v7.0.apk (ersionCode = 54).
+---
+
+## Migración a Streams HTTPS Modernos (7.1 · 29/12/2026)
+* **Eliminación de Fallos Shoutcast ICY:** Sustitución de flujos antiguos sin cabecera HTTP estándar en *COPE Sevilla (99.6)*, *Radio Popular Herri Irratia (90.0)* y *Onda Vasca Gipuzkoa* por endpoints HTTPS verificados.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v7.1.apk (ersionCode = 55).
