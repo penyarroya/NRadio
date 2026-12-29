@@ -73,6 +73,7 @@ class RadioPlayerViewModel @Inject constructor(
         favoritosRepo.observarIdsFavoritos(),
         favoritosRepo.observarTodasFavoritas(),
         favoritosRepo.observarRecientes(),
+        _grabaciones,
         _bandaSeleccionada,
         _categoriaSeleccionada
     ) { arr ->
@@ -84,13 +85,14 @@ class RadioPlayerViewModel @Inject constructor(
         val favGlobales = arr[2] as List<Emisora>
         @Suppress("UNCHECKED_CAST")
         val recientes = arr[3] as List<Emisora>
-        val banda = arr[4] as BandaRadio
-        val categoria = arr[5] as String
+        @Suppress("UNCHECKED_CAST") val grabacionesActuales = arr[4] as List<Emisora>
+        val banda = arr[5] as BandaRadio
+        val categoria = arr[6] as String
 
         if (categoria == "Favoritas") {
             return@combine favGlobales.filter { it.banda == banda }.map { it.copy(esFavorita = true) }
         }
-        if (categoria == "Grabaciones") { return@combine _grabaciones.value }
+        if (categoria == "Grabaciones") { return@combine grabacionesActuales }
         if (categoria == "Recientes") {
             return@combine recientes.filter { it.banda == banda }.map { it.copy(esFavorita = it.id in favIds) }
         }

@@ -46,6 +46,7 @@ class GrabadorRadio @Inject constructor(
     }
 
     fun iniciarGrabacion(emisora: Emisora) {
+        if (!emisora.streamUrl.startsWith("http", ignoreCase = true)) return
         detenerGrabacion()
         _grabando.value = true
         _segundosGrabacion.value = 0

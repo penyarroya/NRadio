@@ -94,3 +94,8 @@
 ## UX Contextual en Reproducción de Grabaciones (5.6 · 29/12/2026)
 * **Interfaz Limpia:** Ocultación automática del botón ● REC al reproducir archivos grabados locales y eliminación instantánea en UI al pulsar 🗑.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.6.apk (ersionCode = 40).
+---
+
+## Flujo Reactivo y Blindaje de Grabaciones (5.7 · 29/12/2026)
+* **Refresco Instantáneo al Eliminar:** Inclusión de _grabaciones dentro de combine() en RadioPlayerViewModel y blindaje en GrabadorRadio para evitar archivos vacíos de 0 bytes.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.7.apk (ersionCode = 41).
