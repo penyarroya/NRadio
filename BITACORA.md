@@ -104,3 +104,8 @@
 ## Barra Compacta con Desplegable de Géneros (5.8 · 29/12/2026)
 * **Menú Desplegable Todas ▾:** Agrupación de los 9 géneros (*Generalista, Noticias, Deportes, Música, Pop / Hits, Rock, Clásica / Jazz, Cultura, Local*) en un desplegable junto a *Favoritas*, *Recientes* y *Grabaciones*, eliminando el desplazamiento horizontal excesivo.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.8.apk (ersionCode = 42).
+---
+
+## URLs Locales Verificadas y Autorreparación Multi-Intento (5.9 · 29/12/2026)
+* **Emisoras Locales y Regionales:** Actualización de *Ràdio Cornellà* (enacast.com), *COPE Sevilla* (lumotion.com) y *Onda Madrid*, habilitación de usesCleartextTraffic para flujos regionales HTTP y rotación en cascada de alternativas ante fallos.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.9.apk (ersionCode = 43).

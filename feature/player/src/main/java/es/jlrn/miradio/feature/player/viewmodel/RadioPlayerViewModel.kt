@@ -147,18 +147,31 @@ class RadioPlayerViewModel @Inject constructor(
         }
     }
 
+    private val urlsIntentadas = mutableSetOf<String>()
+
     private fun observarAutorreparacion() {
         viewModelScope.launch {
             estadoReproduccion.collect { st ->
                 if (st is EstadoReproduccion.Error && _radioEncendida.value) {
                     val fallida = st.emisora ?: return@collect
-                    if (ultimoIdAutorreparado != fallida.id) {
-                        ultimoIdAutorreparado = fallida.id
-                        val alternativas = emisorasRepo.buscarEmisoras(fallida.nombre)
-                        val nuevaUrl = alternativas.firstOrNull { it.streamUrl != fallida.streamUrl && it.streamUrl.startsWith("http", true) }?.streamUrl
-                        if (nuevaUrl != null) audioController.sintonizar(fallida.copy(streamUrl = nuevaUrl))
+                    urlsIntentadas.add(fallida.streamUrl)
+                    val nombreLimpio = fallida.nombre
+                        .replace(Regex("[+()\\-]"), " ")
+                        .replace(Regex("\\b(FM|AM|OM|MHz|kHz)\\b", RegexOption.IGNORE_CASE), "")
+                        .replace(Regex("\\s+"), " ")
+                        .trim()
+                    val alternativas = emisorasRepo.buscarEmisoras(nombreLimpio)
+                    val siguiente = alternativas.firstOrNull {
+                        it.streamUrl !in urlsIntentadas && it.streamUrl.startsWith("http", true)
                     }
-                } else if (st is EstadoReproduccion.Reproduciendo) ultimoIdAutorreparado = null
+                    if (siguiente != null) {
+                        urlsIntentadas.add(siguiente.streamUrl)
+                        audioController.sintonizar(fallida.copy(streamUrl = siguiente.streamUrl))
+                    }
+                } else if (st is EstadoReproduccion.Reproduciendo) {
+                    urlsIntentadas.clear()
+                    ultimoIdAutorreparado = null
+                }
             }
         }
     }

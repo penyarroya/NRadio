@@ -355,7 +355,7 @@
         "id":  "rcornella",
         "frecuencia":  "104.6 MHz",
         "nombre":  "Ràdio Cornellà",
-        "streamUrl":  "https://enantena.com",
+        "streamUrl":  "https://enacast.com/radiocornella/streams/SD",
         "genero":  "Local",
         "banda":  "FM",
         "frecuenciaNumerica":  104.6,
@@ -377,7 +377,7 @@
         "id":  "ondamadrid",
         "frecuencia":  "101.3 MHz",
         "nombre":  "Onda Madrid",
-        "streamUrl":  "https://level3.net",
+        "streamUrl":  "https://live.telemadrid.cross-media.es/6389770485112/eu-central-1/6416060453001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiajI5YjgyLmVncmVzcy5haGc3NmwiLCJhY2NvdW50X2lkIjoiNjQxNjA2MDQ1MzAwMSIsImVobiI6ImxpdmUudGVsZW1hZHJpZC5jcm9zcy1tZWRpYS5lcyIsImlzcyI6ImJsaXZlLXBsYXliYWNrLXNvdXJjZS1hcGkiLCJzdWIiOiJwYXRobWFwdG9rZW4iLCJhdWQiOlsiNjQxNjA2MDQ1MzAwMSJdLCJqdGkiOiI2Mzg5NzcwNDg1MTEyIn0.MZsybG7gZngXIa5TKgjC4kKqA5hzM_oyShyMLKKaohQ/chunklist_audio0.m3u8",
         "genero":  "Generalista",
         "banda":  "FM",
         "frecuenciaNumerica":  101.3,
@@ -416,5 +416,16 @@
         "frecuenciaNumerica":  91.7,
         "pais":  "España",
         "provincia":  "Bizkaia"
+    },
+    {
+        "id":  "copesevilla",
+        "frecuencia":  "99.6 MHz",
+        "nombre":  "COPE Sevilla",
+        "streamUrl":  "http://wecast06-o-cloud.flumotion.com/copesedes/sevilla.mp3",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  99.6,
+        "pais":  "España",
+        "provincia":  "Sevilla"
     }
 ]
