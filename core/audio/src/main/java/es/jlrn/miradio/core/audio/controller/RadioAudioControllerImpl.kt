@@ -141,8 +141,15 @@ internal class RadioAudioControllerImpl @Inject constructor(
     }
 
     override fun detener() {
-        mediaController?.stop()
+        try {
+            mediaController?.stop()
+            mediaController?.release()
+        } catch (_: Exception) { }
+        mediaController = null
         emisoraActual = null
         _estado.value = EstadoReproduccion.Detenido
+        try {
+            context.stopService(Intent(context, RadioPlaybackService::class.java))
+        } catch (_: Exception) { }
     }
 }
