@@ -1,5 +1,6 @@
 package es.jlrn.miradio.feature.player.ui
 
+import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -161,6 +162,47 @@ internal fun PanelDialAnalogico(
                 val marcas = if (banda == BandaRadio.FM) listOf("88", "92", "96", "100", "104", "108") else listOf("540", "750", "1000", "1250", "1500", "1700")
                 marcas.forEach { m -> Text(m, style = MaterialTheme.typography.labelSmall, color = Color(0xFF90A4AE)) }
             }
+        }
+    }
+}
+@Composable
+private fun VumetroEstereoLed(enDirecto: Boolean) {
+    val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "vu_meter")
+    val nivelL by inf.animateFloat(
+        initialValue = 0.25f,
+        targetValue = if (enDirecto) 0.95f else 0.0f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(290, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "ledL"
+    )
+    val nivelR by inf.animateFloat(
+        initialValue = 0.35f,
+        targetValue = if (enDirecto) 0.88f else 0.0f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(230, easing = androidx.compose.animation.core.LinearOutSlowInEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Reverse
+        ),
+        label = "ledR"
+    )
+
+    Canvas(modifier = Modifier.width(86.dp).height(14.dp)) {
+        val total = 10
+        val wLed = (size.width - (total - 1) * 2.dp.toPx()) / total
+        val hLed = 4.5.dp.toPx()
+        val actL = if (enDirecto) (nivelL * total).toInt() else 0
+        val actR = if (enDirecto) (nivelR * total).toInt() else 0
+
+        for (i in 0 until total) {
+            val c = when {
+                i >= 8 -> Color(0xFFFF1744)
+                i >= 6 -> Color(0xFFFFC400)
+                else -> Color(0xFF00E676)
+            }
+            val x = i * (wLed + 2.dp.toPx())
+            drawRect(color = if (i < actL) c else c.copy(alpha = 0.2f), topLeft = Offset(x, 1.dp.toPx()), size = androidx.compose.ui.geometry.Size(wLed, hLed))
+            drawRect(color = if (i < actR) c else c.copy(alpha = 0.2f), topLeft = Offset(x, 8.dp.toPx()), size = androidx.compose.ui.geometry.Size(wLed, hLed))
         }
     }
 }
