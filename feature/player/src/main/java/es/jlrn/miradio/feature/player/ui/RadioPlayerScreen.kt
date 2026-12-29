@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -40,9 +41,22 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val provSel by viewModel.provinciaSeleccionada.collectAsState()
     val radioEncendida by viewModel.radioEncendida.collectAsState()
     val auricularesConectados by viewModel.auricularesConectados.collectAsState()
+    val dialBloqueado by viewModel.dialBloqueado.collectAsState()
+    val idsFavoritos by viewModel.idsFavoritos.collectAsState()
 
     var mostrarAjustes by remember { mutableStateOf(false) }
     var mostrarBuscador by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+
+    val emisoraActivaId = estado.emisoraActiva()?.id
+    LaunchedEffect(emisoraActivaId, emisoras.size) {
+        if (emisoraActivaId != null) {
+            val idx = emisoras.indexOfFirst { it.id == emisoraActivaId }
+            if (idx >= 0) {
+                listState.animateScrollToItem(idx)
+            }
+        }
+    }
 
     val categorias = listOf("Todas", "Favoritas", "Generalista", "Noticias", "Música", "Rock", "Cultura")
 
@@ -80,6 +94,9 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = viewModel::alternarBloqueoDial) {
+                        Text(if (dialBloqueado) "🔒" else "🔓", style = MaterialTheme.typography.titleMedium)
+                    }
                     IconButton(onClick = { mostrarBuscador = !mostrarBuscador; if (!mostrarBuscador) viewModel.onBusquedaCambio("") }) {
                         val colorIcono = MaterialTheme.colorScheme.onSurface
                         Canvas(modifier = Modifier.size(20.dp)) {
@@ -112,7 +129,18 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 }
             )
         },
-        bottomBar = { if (radioEncendida) ReproductorInferior(estado, viewModel::alternarPlayPause, viewModel::detener) }
+        bottomBar = {
+            if (radioEncendida) {
+                val activa = estado.emisoraActiva()
+                ReproductorInferior(
+                    estado = estado,
+                    esFavorita = activa != null && activa.id in idsFavoritos,
+                    onToggleFav = { if (activa != null) viewModel.alternarFavorito(activa) },
+                    onPlayPause = viewModel::alternarPlayPause,
+                    onStop = viewModel::detener
+                )
+            }
+        }
     ) { padding ->        Column(
             modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -121,12 +149,12 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 banda = banda,
                 frecuencia = frecuenciaDial,
                 enDirecto = radioEncendida && estado is EstadoReproduccion.Reproduciendo,
-                onCambioBanda = viewModel::cambiarBanda,
-                onCambioFrecuencia = viewModel::moverDial,
-                onSoltarDial = viewModel::sintonizarPorDial,
-                escaneando = escaneando,
-                onScanAtras = { viewModel.iniciarBarridoAutomatico(false) },
-                onScanAdelante = { viewModel.iniciarBarridoAutomatico(true) }
+                onCambioBanda = { if (!dialBloqueado) viewModel.cambiarBanda(it) },
+                onCambioFrecuencia = { if (!dialBloqueado) viewModel.moverDial(it) },
+                onSoltarDial = { if (!dialBloqueado) viewModel.sintonizarPorDial(it) },
+                escaneando = escaneando || dialBloqueado,
+                onScanAtras = { if (!dialBloqueado) viewModel.iniciarBarridoAutomatico(false) },
+                onScanAdelante = { if (!dialBloqueado) viewModel.iniciarBarridoAutomatico(true) }
             )
             if (mostrarBuscador) {
                 OutlinedTextField(
@@ -144,6 +172,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 }
             }
             LazyColumn(
+                state = listState,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(bottom = 16.dp)
@@ -152,7 +181,8 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                     TarjetaEmisora(
                         emisora = emisora,
                         seleccionada = radioEncendida && estado.emisoraActiva()?.id == emisora.id,
-                        onClick = { viewModel.sintonizar(emisora) },
+                        bloqueada = dialBloqueado,
+                        onClick = { if (!dialBloqueado) viewModel.sintonizar(emisora) },
                         onToggleFav = { viewModel.alternarFavorito(emisora) }
                     )
                 }
@@ -173,9 +203,9 @@ private fun IconoAuriculares(color: Color) {
 }
 
 @Composable
-private fun TarjetaEmisora(emisora: Emisora, seleccionada: Boolean, onClick: () -> Unit, onToggleFav: () -> Unit) {
+private fun TarjetaEmisora(emisora: Emisora, seleccionada: Boolean, bloqueada: Boolean, onClick: () -> Unit, onToggleFav: () -> Unit) {
     Card(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        modifier = Modifier.fillMaxWidth().clickable(enabled = !bloqueada, onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = if (seleccionada) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Row(
@@ -196,15 +226,28 @@ private fun TarjetaEmisora(emisora: Emisora, seleccionada: Boolean, onClick: () 
 }
 
 @Composable
-private fun ReproductorInferior(estado: EstadoReproduccion, onPlayPause: () -> Unit, onStop: () -> Unit) {
+private fun ReproductorInferior(
+    estado: EstadoReproduccion,
+    esFavorita: Boolean,
+    onToggleFav: () -> Unit,
+    onPlayPause: () -> Unit,
+    onStop: () -> Unit
+) {
     val emisora = estado.emisoraActiva() ?: return
     Surface(tonalElevation = 8.dp, shadowElevation = 8.dp, modifier = Modifier.fillMaxWidth()) {
         Row(
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(14.dp),
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            IconButton(onClick = onToggleFav) {
+                Text(
+                    text = if (esFavorita) "♥" else "♡",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = if (esFavorita) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            Column(modifier = Modifier.weight(1f).padding(end = 6.dp)) {
                 val sub = when (estado) {
                     is EstadoReproduccion.Cargando -> "Sintonizando señal..."
                     is EstadoReproduccion.Reproduciendo -> "EN DIRECTO • " + emisora.frecuencia
@@ -215,12 +258,16 @@ private fun ReproductorInferior(estado: EstadoReproduccion, onPlayPause: () -> U
                 Text(text = sub, style = MaterialTheme.typography.labelSmall, color = if (estado is EstadoReproduccion.Error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
                 Text(emisora.nombre, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (estado is EstadoReproduccion.Cargando) {
                     CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 3.dp)
                 } else {
-                    Button(onClick = onPlayPause) { Text(if (estado is EstadoReproduccion.Reproduciendo) "Pausa" else "Play") }
-                    OutlinedButton(onClick = onStop) { Text("Stop") }
+                    Button(onClick = onPlayPause, contentPadding = PaddingValues(horizontal = 12.dp)) {
+                        Text(if (estado is EstadoReproduccion.Reproduciendo) "Pausa" else "Play")
+                    }
+                    OutlinedButton(onClick = onStop, contentPadding = PaddingValues(horizontal = 10.dp)) {
+                        Text("Stop")
+                    }
                 }
             }
         }

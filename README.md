@@ -1,4 +1,4 @@
-# NRadio (v4.5)
+# NRadio (v4.6)
 
 Receptor profesional FM/AM para Android en Kotlin y Jetpack Compose (Arquitectura Modulith).
 
@@ -6,4 +6,4 @@ Receptor profesional FM/AM para Android en Kotlin y Jetpack Compose (Arquitectur
 * Mapa Territorial Completo: 19 Autonomias y 52 Provincias
 * Deteccion inteligente de Auriculares (Auto-Play cable/Bluetooth)
 * Dial Canvas FM/AM con barrido SCAN, Ecualizador DSP y Android Auto
-* APK Release: app/build/outputs/apk/release/NRadio-v4.5.apk
+* APK Release: app/build/outputs/apk/release/NRadio-v4.6.apk
