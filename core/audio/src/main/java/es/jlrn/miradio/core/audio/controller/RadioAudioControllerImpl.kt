@@ -98,7 +98,7 @@ internal class RadioAudioControllerImpl @Inject constructor(
     }
 
     override fun sintonizar(emisora: Emisora) {
-        if (!emisora.streamUrl.startsWith("http", ignoreCase = true)) {
+        if (!listOf("http", "file", "content").any { emisora.streamUrl.startsWith(it, ignoreCase = true) }) {
             _estado.value = EstadoReproduccion.Error("URL no válida", emisora)
             return
         }

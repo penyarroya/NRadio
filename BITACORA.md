@@ -84,3 +84,8 @@
 ## Preservación de URI Local en MediaLibrarySession (5.4 · 29/12/2026)
 * **Reproducción Garantizada de Grabaciones:** Implementación explícita de onAddMediaItems en RadioPlaybackService y construcción de MediaItem con Uri.parse() para preservar esquemas content:// en Media3.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.4.apk (ersionCode = 38).
+---
+
+## Validación Multi-Esquema (http, ile, content) (5.5 · 29/12/2026)
+* **Reproducción de Grabaciones Locales:** Actualizada la validación de esquema en RadioAudioControllerImpl para aceptar ile:// y content:// además de http/https, eliminando el error URL no válida al reproducir grabaciones.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.5.apk (ersionCode = 39).
