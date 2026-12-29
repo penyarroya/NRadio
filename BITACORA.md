@@ -160,3 +160,9 @@
 * **Vúmetro Estéreo L/R en Canvas:** Barras LED de 12 segmentos (verde/ámbar/rojo pico) integradas en el panel del dial analógico cuando la señal está en directo.
 * **Metadatos ICY / ID3 en Vivo:** Captura de Player.Listener.onMediaMetadataChanged para mostrar canción, artista o programa en tiempo real bajo el dial.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v7.3.apk (ersionCode = 57).
+---
+
+## Memoria de Filtro de Género y Listas Universales (7.4 · 29/12/2026)
+* **Retorno Inteligente al Último Género:** Al regresar desde Favoritas, Recientes o Grabaciones, pulsar el selector de género restaura inmediatamente la última selección activa (Todas o el género elegido) sin abrir el desplegable.
+* **Visibilidad Global en Listas Personales:** Favoritas y Recientes muestran todas las emisoras guardadas independientemente de la banda activa.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v7.4.apk (ersionCode = 58).

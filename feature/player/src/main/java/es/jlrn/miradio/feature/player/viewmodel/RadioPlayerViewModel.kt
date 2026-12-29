@@ -91,11 +91,11 @@ class RadioPlayerViewModel @Inject constructor(
         val categoria = arr[6] as String
 
         if (categoria == "Favoritas") {
-            return@combine favGlobales.filter { it.banda == banda }.map { it.copy(esFavorita = true) }
+            return@combine favGlobales.map { it.copy(esFavorita = true) }
         }
         if (categoria == "Grabaciones") { return@combine grabacionesActuales }
         if (categoria == "Recientes") {
-            return@combine recientes.filter { it.banda == banda }.map { it.copy(esFavorita = it.id in favIds) }
+            return@combine recientes.map { it.copy(esFavorita = it.id in favIds) }
         }
         val mapeadas = lista.filter { it.banda == banda }.map { it.copy(esFavorita = it.id in favIds) }
         when (categoria) {

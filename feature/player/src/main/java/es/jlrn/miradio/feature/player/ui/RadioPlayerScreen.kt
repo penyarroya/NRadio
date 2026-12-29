@@ -50,6 +50,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     var mostrarAjustes by remember { mutableStateOf(false) }
     var mostrarBuscador by remember { mutableStateOf(false) }
     var menuGenero by remember { mutableStateOf(false) }
+    var ultimoGenero by remember { mutableStateOf("Todas") }
     val listState = rememberLazyListState()
 
     val emisoraActivaId = estado.emisoraActiva()?.id
@@ -180,14 +181,14 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                     Box {
                         FilterChip(
                             selected = esGenero,
-                            onClick = { menuGenero = true },
-                            label = { Text(if (!esGenero || categoria == "Todas") "Todas ▾" else "$categoria ▾", fontWeight = FontWeight.Bold) }
+                            onClick = { if (!esGenero) viewModel.seleccionarCategoria(ultimoGenero) else menuGenero = true },
+                            label = { Text(if (ultimoGenero == "Todas") "Todas ▾" else "$ultimoGenero ▾", fontWeight = FontWeight.Bold) }
                         )
                         DropdownMenu(expanded = menuGenero, onDismissRequest = { menuGenero = false }) {
                             generosDisponibles.forEach { gen ->
                                 DropdownMenuItem(
                                     text = { Text(if (gen == "Todas") "Todas las emisoras" else gen, fontWeight = if (categoria == gen) FontWeight.Bold else FontWeight.Normal) },
-                                    onClick = { viewModel.seleccionarCategoria(gen); menuGenero = false }
+                                    onClick = { ultimoGenero = gen; viewModel.seleccionarCategoria(gen); menuGenero = false }
                                 )
                             }
                         }
