@@ -427,5 +427,27 @@
         "frecuenciaNumerica":  99.6,
         "pais":  "España",
         "provincia":  "Sevilla"
+    },
+    {
+        "id":  "herriirratia",
+        "frecuencia":  "90.0 MHz",
+        "nombre":  "Radio Popular Herri Irratia - Bilbao",
+        "streamUrl":  "http://79.137.33.224/radiopopular2",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  90,
+        "pais":  "España",
+        "provincia":  "Bizkaia"
+    },
+    {
+        "id":  "ondavascagip",
+        "frecuencia":  "106.9 MHz",
+        "nombre":  "Onda Vasca Gipuzkoa",
+        "streamUrl":  "http://www.ondavasca.com:8000/gipuzkoa",
+        "genero":  "Generalista",
+        "banda":  "FM",
+        "frecuenciaNumerica":  106.9,
+        "pais":  "España",
+        "provincia":  "Gipuzkoa"
     }
 ]
