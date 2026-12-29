@@ -150,4 +150,74 @@ class GrabadorRadio @Inject constructor(
             FileOutputStream(File(dir, nombreArchivo))
         }
     }
+    fun listarGrabaciones(): List<Emisora> {
+        val resultado = mutableListOf<Emisora>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val proyeccion = arrayOf(
+                MediaStore.Audio.Media._ID,
+                MediaStore.Audio.Media.DISPLAY_NAME,
+                MediaStore.Audio.Media.SIZE,
+                MediaStore.Audio.Media.DATE_ADDED
+            )
+            val seleccion = "${MediaStore.Audio.Media.RELATIVE_PATH} LIKE ?"
+            val args = arrayOf("%NRadio%")
+            val orden = "${MediaStore.Audio.Media.DATE_ADDED} DESC"
+            try {
+                context.contentResolver.query(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    proyeccion,
+                    seleccion,
+                    args,
+                    orden
+                )?.use { cursor ->
+                    val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+                    val nameCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
+                    val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
+                    while (cursor.moveToNext()) {
+                        val id = cursor.getLong(idCol)
+                        val nombreArchivo = cursor.getString(nameCol) ?: "Grabacion"
+                        val tamKb = (cursor.getLong(sizeCol) / 1024L).coerceAtLeast(1L)
+                        val contentUri = android.content.ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id).toString()
+                        val nombreLimpio = nombreArchivo.substringBeforeLast(".")
+                        resultado.add(
+                            Emisora(
+                                id = "rec_$id",
+                                frecuencia = "${tamKb} KB",
+                                nombre = nombreLimpio,
+                                streamUrl = contentUri,
+                                genero = "Grabación local",
+                                provincia = "Archivo"
+                            )
+                        )
+                    }
+                }
+            } catch (_: Exception) { }
+        } else {
+            val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "NRadio")
+            dir.listFiles()?.sortedByDescending { it.lastModified() }?.forEach { f ->
+                resultado.add(
+                    Emisora(
+                        id = "rec_${f.name}",
+                        frecuencia = "${(f.length() / 1024L).coerceAtLeast(1L)} KB",
+                        nombre = f.nameWithoutExtension,
+                        streamUrl = android.net.Uri.fromFile(f).toString(),
+                        genero = "Grabación local",
+                        provincia = "Archivo"
+                    )
+                )
+            }
+        }
+        return resultado
+    }
+
+    fun eliminarGrabacion(emisora: Emisora) {
+        try {
+            val uri = android.net.Uri.parse(emisora.streamUrl)
+            if (uri.scheme == "content") {
+                context.contentResolver.delete(uri, null, null)
+            } else if (uri.scheme == "file" && uri.path != null) {
+                File(uri.path!!).delete()
+            }
+        } catch (_: Exception) { }
+    }
 }

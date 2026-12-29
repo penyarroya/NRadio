@@ -59,6 +59,7 @@ class RadioPlayerViewModel @Inject constructor(
     val minutosApagado: StateFlow<Int?> = _minutosApagado.asStateFlow()
 
     private val _escaneando = MutableStateFlow(false)
+    private val _grabaciones = MutableStateFlow<List<Emisora>>(emptyList())
     val escaneando: StateFlow<Boolean> = _escaneando.asStateFlow()
 
     private val _dialBloqueado = MutableStateFlow(false)
@@ -89,6 +90,7 @@ class RadioPlayerViewModel @Inject constructor(
         if (categoria == "Favoritas") {
             return@combine favGlobales.filter { it.banda == banda }.map { it.copy(esFavorita = true) }
         }
+        if (categoria == "Grabaciones") { return@combine _grabaciones.value }
         if (categoria == "Recientes") {
             return@combine recientes.filter { it.banda == banda }.map { it.copy(esFavorita = it.id in favIds) }
         }
@@ -204,7 +206,16 @@ class RadioPlayerViewModel @Inject constructor(
         }
     }
 
-    fun seleccionarCategoria(categoria: String) { _categoriaSeleccionada.value = categoria }
+    fun seleccionarCategoria(categoria: String) {
+        _categoriaSeleccionada.value = categoria
+        if (categoria == "Grabaciones") recargarGrabaciones()
+    }
+    fun recargarGrabaciones() { _grabaciones.value = audioController.obtenerGrabaciones() }
+    fun eliminarGrabacion(emisora: Emisora) {
+        if (estadoReproduccion.value.let { it is EstadoReproduccion.Reproduciendo && it.emisora.id == emisora.id }) detener()
+        audioController.eliminarGrabacion(emisora)
+        recargarGrabaciones()
+    }
 
     fun moverDial(nuevaFreq: Float) {
         _frecuenciaDial.value = if (_bandaSeleccionada.value == BandaRadio.FM) (nuevaFreq * 10).toInt() / 10f else ((nuevaFreq / 9f).toInt() * 9f).coerceIn(530f, 1700f)
@@ -267,7 +278,10 @@ class RadioPlayerViewModel @Inject constructor(
 
     fun alternarBloqueoDial() { _dialBloqueado.value = !_dialBloqueado.value }
     fun cambiarPerfilEcualizador(perfil: PerfilEcualizador) = audioController.aplicarPerfilEcualizador(perfil)
-    fun alternarGrabacion() = audioController.alternarGrabacion()
+    fun alternarGrabacion() {
+        audioController.alternarGrabacion()
+        viewModelScope.launch { delay(400L); recargarGrabaciones() }
+    }
     fun alternarPlayPause() = audioController.alternarPlayPause()
     fun detener() { _radioEncendida.value = false; audioController.detener() }
 }

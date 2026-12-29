@@ -60,7 +60,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
         }
     }
 
-    val categorias = listOf("Todas", "Favoritas", "Recientes", "Generalista", "Noticias", "Música", "Rock", "Cultura")
+    val categorias = listOf("Todas", "Favoritas", "Recientes", "Grabaciones", "Generalista", "Noticias", "Música", "Rock", "Cultura")
 
     if (mostrarAjustes) {
         ModalBottomSheet(onDismissRequest = { mostrarAjustes = false }) {
@@ -188,7 +188,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                         seleccionada = radioEncendida && estado.emisoraActiva()?.id == emisora.id,
                         bloqueada = dialBloqueado,
                         onClick = { if (!dialBloqueado) viewModel.sintonizar(emisora) },
-                        onToggleFav = { viewModel.alternarFavorito(emisora) }
+                        onToggleFav = { if (emisora.id.startsWith("rec_")) viewModel.eliminarGrabacion(emisora) else viewModel.alternarFavorito(emisora) }
                     )
                 }
             }
@@ -224,7 +224,7 @@ private fun TarjetaEmisora(emisora: Emisora, seleccionada: Boolean, bloqueada: B
                 Text(emisora.genero, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = onToggleFav) {
-                Text(text = if (emisora.esFavorita) "♥" else "♡", style = MaterialTheme.typography.titleLarge, color = if (emisora.esFavorita) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(text = if (emisora.id.startsWith("rec_")) "🗑" else if (emisora.esFavorita) "♥" else "♡", style = MaterialTheme.typography.titleLarge, color = if (emisora.id.startsWith("rec_")) MaterialTheme.colorScheme.error else if (emisora.esFavorita) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

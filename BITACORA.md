@@ -59,3 +59,8 @@
 ## Grabador de Radio en Directo (4.9 · 29/12/2026)
 * **Grabador ● REC HLS + MP3/AAC (GrabadorRadio):** Captura flujos en directo directamente en Música/NRadio/ mediante MediaStore con contador en tiempo real (■ mm:ss), sin permisos invasivos.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v4.9.apk (ersionCode = 33).
+---
+
+## Reproductor y Gestor Integrado de Grabaciones (5.0 · 29/12/2026)
+* **Pestaña Grabaciones:** Consulta directa a MediaStore (Music/NRadio/) para listar, reproducir con el Ecualizador DSP activo y eliminar (🗑) grabaciones sin salir de NRadio.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v5.0.apk (ersionCode = 34).

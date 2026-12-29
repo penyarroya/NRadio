@@ -15,6 +15,8 @@ interface RadioAudioController {
     fun aplicarPerfilEcualizador(perfil: PerfilEcualizador)
     fun alConectarAuriculares(accion: () -> Unit)
     fun alternarGrabacion()
+    fun obtenerGrabaciones(): List<Emisora>
+    fun eliminarGrabacion(emisora: Emisora)
     fun alternarPlayPause()
     fun detener()
 }

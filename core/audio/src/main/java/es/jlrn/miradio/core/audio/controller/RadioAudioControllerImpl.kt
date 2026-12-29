@@ -140,6 +140,8 @@ internal class RadioAudioControllerImpl @Inject constructor(
     }
 
     override fun alternarGrabacion() = grabadorRadio.alternarGrabacion(emisoraActual)
+    override fun obtenerGrabaciones(): List<Emisora> = grabadorRadio.listarGrabaciones()
+    override fun eliminarGrabacion(emisora: Emisora) = grabadorRadio.eliminarGrabacion(emisora)
 
     override fun alternarPlayPause() {
         val controller = mediaController ?: return
