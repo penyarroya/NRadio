@@ -57,22 +57,38 @@ class RadioPlayerViewModel @Inject constructor(
     val minutosApagado: StateFlow<Int?> = _minutosApagado.asStateFlow()
 
     private val _escaneando = MutableStateFlow(false)
+    val escaneando: StateFlow<Boolean> = _escaneando.asStateFlow()
+
     private val _dialBloqueado = MutableStateFlow(false)
     val dialBloqueado: StateFlow<Boolean> = _dialBloqueado.asStateFlow()
-    val idsFavoritos: StateFlow<Set<String>> = favoritosRepo.observarIdsFavoritos().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
-    val escaneando: StateFlow<Boolean> = _escaneando.asStateFlow()
+
+    val idsFavoritos: StateFlow<Set<String>> = favoritosRepo.observarIdsFavoritos()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
     val emisorasFiltradas: StateFlow<List<Emisora>> = combine(
         _todasEmisoras,
         favoritosRepo.observarIdsFavoritos(),
         favoritosRepo.observarTodasFavoritas(),
+        favoritosRepo.observarRecientes(),
         _bandaSeleccionada,
         _categoriaSeleccionada
-    ) { lista, favIds, favGlobales, banda, categoria ->
+    ) { arr ->
+        @Suppress("UNCHECKED_CAST")
+        val lista = arr[0] as List<Emisora>
+        @Suppress("UNCHECKED_CAST")
+        val favIds = arr[1] as Set<String>
+        @Suppress("UNCHECKED_CAST")
+        val favGlobales = arr[2] as List<Emisora>
+        @Suppress("UNCHECKED_CAST")
+        val recientes = arr[3] as List<Emisora>
+        val banda = arr[4] as BandaRadio
+        val categoria = arr[5] as String
+
         if (categoria == "Favoritas") {
-            return@combine favGlobales
-                .filter { it.banda == banda }
-                .map { it.copy(esFavorita = true) }
+            return@combine favGlobales.filter { it.banda == banda }.map { it.copy(esFavorita = true) }
+        }
+        if (categoria == "Recientes") {
+            return@combine recientes.filter { it.banda == banda }.map { it.copy(esFavorita = it.id in favIds) }
         }
         val mapeadas = lista.filter { it.banda == banda }.map { it.copy(esFavorita = it.id in favIds) }
         when (categoria) {
@@ -93,6 +109,8 @@ class RadioPlayerViewModel @Inject constructor(
     private var ultimoIdAutorreparado: String? = null
 
     init {
+        cargarCatalogo()
+        observarAutorreparacion()
         viewModelScope.launch {
             val prev = favoritosRepo.observarRecientes().firstOrNull()?.firstOrNull()
             if (prev != null && ultimaEmisora == null) {
@@ -101,8 +119,6 @@ class RadioPlayerViewModel @Inject constructor(
                 _frecuenciaDial.value = prev.frecuenciaNumerica
             }
         }
-        cargarCatalogo()
-        observarAutorreparacion()
         audioController.alConectarAuriculares {
             if (_autoPlayAuriculares.value) {
                 _radioEncendida.value = true
