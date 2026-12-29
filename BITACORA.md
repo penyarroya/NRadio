@@ -134,3 +134,8 @@
 ## Auditoría y Reparación Integral del Catálogo (6.7 · 29/12/2026)
 * **Verificación HTTP 200 en todo el Catálogo:** Test automatizado sobre todas las emisoras FM y AM/OM de emisoras_default.json y sustitución de flujos caídos por endpoints activos verificados (lastcheckok=1).
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v6.7.apk (ersionCode = 51).
+---
+
+## Flujo Directo tvelivestream para RNE Radio 5 Todo Noticias (6.8 · 29/12/2026)
+* **Homogeneidad de CDN RTVE:** Actualización de *RNE Radio 5 Todo Noticias* (FM y OM) al servidor directo tvelivestream.rtve.es/rtvesec/rne/rne_r5_madrid_main.m3u8 utilizado por el resto de emisoras de RTVE.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v6.8.apk (ersionCode = 52).
