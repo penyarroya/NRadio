@@ -146,6 +146,19 @@ internal class EmisorasRepositoryImpl @Inject constructor(
                 base = filtrarLocales(actualizado, comunidad, provincia)
                 emit(base)
             }
+            val tdtLista = TdtChannelsParser.descargarEmisorasEspana(okHttpClient)
+            if (tdtLista.isNotEmpty()) {
+                val tdtFiltradas = filtrarLocales(tdtLista, comunidad, provincia)
+                val urlsBase = base.map { it.streamUrl.lowercase() }.toSet()
+                val nombresBase = base.map { it.nombre.normalizar() }.toSet()
+                val nuevasTdt = tdtFiltradas.filter {
+                    it.streamUrl.lowercase() !in urlsBase && it.nombre.normalizar() !in nombresBase
+                }
+                if (nuevasTdt.isNotEmpty()) {
+                    base = base + nuevasTdt
+                    emit(base)
+                }
+            }
         }
 
         try {

@@ -119,3 +119,8 @@
 ## Depuración de Entradas Fantasma y Stream SER Valencia (6.2 · 29/12/2026)
 * **Catálogo Limpio:** Exclusión de registros fantasma sin audio (Local News) en EmisorasRepositoryImpl y actualización de *Cadena SER - Radio Valencia* (CADENASERAAC.aac).
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v6.2.apk (ersionCode = 46).
+---
+
+## Integración de Catálogo Abierto TDTChannels (6.4 · 29/12/2026)
+* **Fuente Híbrida 100% Gratuita:** Incorporación de TdtChannelsParser para ingerir emisoras nacionales, autonómicas y locales de España verificadas diariamente (https://tdtchannels.com), manteniendo el catálogo curado en GitHub como capa primaria y Radio Browser como respaldo internacional.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v6.4.apk (ersionCode = 48).
