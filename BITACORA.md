@@ -139,3 +139,8 @@
 ## Flujo Directo tvelivestream para RNE Radio 5 Todo Noticias (6.8 · 29/12/2026)
 * **Homogeneidad de CDN RTVE:** Actualización de *RNE Radio 5 Todo Noticias* (FM y OM) al servidor directo tvelivestream.rtve.es/rtvesec/rne/rne_r5_madrid_main.m3u8 utilizado por el resto de emisoras de RTVE.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v6.8.apk (ersionCode = 52).
+---
+
+## Verificación HTTP 200 en Emisoras Autonómicas y Provinciales (7.0 · 29/12/2026)
+* **Catálogo 100% Operativo:** Actualización y validación activa de *COPE Sevilla*, *À Punt Ràdio*, *Radio Popular Herri Irratia* y *Onda Vasca Gipuzkoa* en emisoras_default.json.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v7.0.apk (ersionCode = 54).
