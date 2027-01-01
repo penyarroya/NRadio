@@ -1,19 +1,17 @@
 package es.jlrn.miradio.core.audio.service
 
+import android.content.Intent
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
-import androidx.media3.common.MimeTypes
-import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultLivePlaybackSpeedControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
@@ -22,9 +20,7 @@ import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import es.jlrn.miradio.core.audio.dsp.EcualizadorHardware
-import es.jlrn.miradio.core.audio.security.CallerSecurityValidator
 import es.jlrn.miradio.core.domain.model.BandaRadio
-import es.jlrn.miradio.core.domain.model.Emisora
 import es.jlrn.miradio.core.domain.repository.EmisorasRepository
 import es.jlrn.miradio.core.domain.repository.FavoritosRepository
 import kotlinx.coroutines.CoroutineScope
@@ -32,7 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.guava.future
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
@@ -41,142 +37,63 @@ import javax.inject.Inject
 class RadioPlaybackService : MediaLibraryService() {
 
     @Inject internal lateinit var equalizerManager: EcualizadorHardware
-    @Inject lateinit var emisorasRepo: EmisorasRepository
-    @Inject lateinit var favoritosRepo: FavoritosRepository
+    @Inject lateinit var emisorasRepository: EmisorasRepository
+    @Inject lateinit var favoritosRepository: FavoritosRepository
 
     private var mediaLibrarySession: MediaLibrarySession? = null
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private lateinit var player: ExoPlayer
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     @OptIn(UnstableApi::class)
     override fun onCreate() {
         super.onCreate()
         val okHttpClient = OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
             .followRedirects(true)
             .followSslRedirects(true)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .addInterceptor { chain ->
+                val req = chain.request().newBuilder()
+                    .header("User-Agent", "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36")
+                    .build()
+                chain.proceed(req)
+            }
             .build()
 
-        val dataSourceFactory = OkHttpDataSource.Factory(okHttpClient)
-            .setUserAgent("Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36")
-
-        val defaultFactory = DefaultMediaSourceFactory(DefaultDataSource.Factory(this, dataSourceFactory))
-        val hlsFactory = HlsMediaSource.Factory(DefaultDataSource.Factory(this, dataSourceFactory)).setAllowChunklessPreparation(true)
-
-        val customFactory = object : MediaSource.Factory {
-            override fun setDrmSessionManagerProvider(p: androidx.media3.exoplayer.drm.DrmSessionManagerProvider) = this
-            override fun setLoadErrorHandlingPolicy(p: androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy) = this
-            override fun getSupportedTypes(): IntArray = intArrayOf(C.CONTENT_TYPE_HLS, C.CONTENT_TYPE_OTHER)
-            override fun createMediaSource(mediaItem: MediaItem): MediaSource {
-                val url = mediaItem.localConfiguration?.uri?.toString().orEmpty()
-                return if (url.contains(".m3u8", ignoreCase = true)) {
-                    hlsFactory.createMediaSource(mediaItem.buildUpon().setMimeType(MimeTypes.APPLICATION_M3U8).build())
-                } else {
-                    defaultFactory.createMediaSource(mediaItem)
-                }
-            }
-        }
+        val httpFactory = OkHttpDataSource.Factory(okHttpClient)
+        val hybridFactory = DefaultDataSource.Factory(this, httpFactory)
+        val hlsFactory = HlsMediaSource.Factory(hybridFactory).setAllowChunklessPreparation(true)
+        val progressiveFactory = DefaultMediaSourceFactory(hybridFactory)
 
         val audioAttributes = AudioAttributes.Builder()
             .setUsage(C.USAGE_MEDIA)
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
 
-        val player = ExoPlayer.Builder(this)
-            .setMediaSourceFactory(customFactory)
+        val speedControl = DefaultLivePlaybackSpeedControl.Builder()
+            .setFallbackMinPlaybackSpeed(1.0f)
+            .setFallbackMaxPlaybackSpeed(1.0f)
+            .build()
+
+        player = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(progressiveFactory)
+            .setLivePlaybackSpeedControl(speedControl)
             .setAudioAttributes(audioAttributes, true)
             .setHandleAudioBecomingNoisy(true)
             .build()
-            .apply {
-                volume = 1.0f
-                addListener(object : Player.Listener {
-                    override fun onAudioSessionIdChanged(audioSessionId: Int) {
-                        equalizerManager.vincularSesion(audioSessionId)
-                    }
-                })
-                if (audioSessionId != C.AUDIO_SESSION_ID_UNSET) {
-                    equalizerManager.vincularSesion(audioSessionId)
-                }
-            }
-        val callback = object : MediaLibrarySession.Callback {
-            override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
-                if (!CallerSecurityValidator.esLlamadaAutorizada(this@RadioPlaybackService, controller.packageName, controller.uid)) {
-                    return MediaSession.ConnectionResult.reject()
-                }
-                return super.onConnect(session, controller)
-            }
 
-            @OptIn(UnstableApi::class)
-            override fun onGetLibraryRoot(
-                session: MediaLibraryService.MediaLibrarySession,
-                browser: MediaSession.ControllerInfo,
-                params: MediaLibraryService.LibraryParams?
-            ): ListenableFuture<LibraryResult<MediaItem>> {
-                val rootItem = MediaItem.Builder()
-                    .setMediaId("root")
-                    .setMediaMetadata(
-                        MediaMetadata.Builder()
-                            .setTitle("NRadio")
-                            .setIsBrowsable(true)
-                            .setIsPlayable(false)
-                            .setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_RADIO_STATIONS)
-                            .build()
-                    ).build()
-                return Futures.immediateFuture(LibraryResult.ofItem(rootItem, params))
-            }
-
-            @OptIn(UnstableApi::class)
-            override fun onGetChildren(
-                session: MediaLibraryService.MediaLibrarySession,
-                browser: MediaSession.ControllerInfo,
-                parentId: String,
-                page: Int,
-                pageSize: Int,
-                params: MediaLibraryService.LibraryParams?
-            ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> = serviceScope.future {
-                val items = when (parentId) {
-                    "root" -> listOf(
-                        
-                        crearCarpeta("cat_favoritas", "Favoritas"),
-                        crearCarpeta("cat_fm", "Banda FM (MHz)"),
-                        crearCarpeta("cat_am", "Banda AM / Onda Media")
-                    )
-                    "cat_presintonias" -> favoritosRepo.observarPresintonias().first().toSortedMap().map { (slot, em) -> em.aMediaItemAuto("P$slot · ${em.nombre}") }
-                    "cat_favoritas" -> favoritosRepo.observarTodasFavoritas().first().map { it.aMediaItemAuto() }
-                    "cat_fm" -> emisorasRepo.obtenerEmisoras().first().filter { it.banda == BandaRadio.FM }.take(40).map { it.aMediaItemAuto() }
-                    "cat_am" -> emisorasRepo.obtenerEmisoras().first().filter { it.banda == BandaRadio.AM }.map { it.aMediaItemAuto() }
-                    else -> emptyList()
-                }
-                LibraryResult.ofItemList(ImmutableList.copyOf(items), params)
-            }
-
-            override fun onAddMediaItems(mediaSession: MediaSession, controller: MediaSession.ControllerInfo, mediaItems: MutableList<MediaItem>): ListenableFuture<MutableList<MediaItem>> = serviceScope.future {
-                val catalogo = emisorasRepo.obtenerEmisoras().first()
-                mediaItems.map { item -> catalogo.find { it.id == item.mediaId }?.aMediaItemAuto() ?: item }.toMutableList()
-            }
-        }
-
-        mediaLibrarySession = MediaLibrarySession.Builder(this, player, callback).build()
+        player.setPlaybackSpeed(1.0f)
+        player.playWhenReady = true
+        equalizerManager.vincularSesion(player.audioSessionId)
+        mediaLibrarySession = MediaLibrarySession.Builder(this, player, BibliotecaCallback()).build()
     }
-
-    private fun crearCarpeta(id: String, titulo: String): MediaItem =
-        MediaItem.Builder().setMediaId(id).setMediaMetadata(
-            MediaMetadata.Builder().setTitle(titulo).setIsBrowsable(true).setIsPlayable(false).setMediaType(MediaMetadata.MEDIA_TYPE_FOLDER_RADIO_STATIONS).build()
-        ).build()
-
-    private fun Emisora.aMediaItemAuto(tituloCustom: String? = null): MediaItem =
-        MediaItem.Builder().setMediaId(id).setUri(streamUrl).setMediaMetadata(
-            MediaMetadata.Builder().setTitle(tituloCustom ?: nombre).setSubtitle("$frecuencia · $genero").setIsBrowsable(false).setIsPlayable(true).setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION).build()
-        ).build()
-
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = mediaLibrarySession
 
-    override fun onTaskRemoved(rootIntent: android.content.Intent?) {
-        val player = mediaLibrarySession?.player
-        if (player == null || !player.playWhenReady) {
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        val p = mediaLibrarySession?.player
+        if (p == null || !p.playWhenReady || p.mediaItemCount == 0) {
             stopSelf()
         }
-        super.onTaskRemoved(rootIntent)
     }
 
     override fun onDestroy() {
@@ -188,5 +105,88 @@ class RadioPlaybackService : MediaLibraryService() {
             mediaLibrarySession = null
         }
         super.onDestroy()
+    }
+
+    private inner class BibliotecaCallback : MediaLibrarySession.Callback {
+
+        override fun onAddMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: MutableList<MediaItem>
+        ): ListenableFuture<MutableList<MediaItem>> {
+            val actualizados = mediaItems.map { item ->
+                val uri = item.localConfiguration?.uri ?: item.requestMetadata.mediaUri
+                if (uri != null) item.buildUpon().setUri(uri).build() else item
+            }.toMutableList()
+            return Futures.immediateFuture(actualizados)
+        }
+
+        override fun onGetLibraryRoot(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            params: LibraryParams?
+        ): ListenableFuture<LibraryResult<MediaItem>> {
+            val root = MediaItem.Builder()
+                .setMediaId("root_nradio")
+                .setMediaMetadata(
+                    androidx.media3.common.MediaMetadata.Builder()
+                        .setIsBrowsable(true)
+                        .setIsPlayable(false)
+                        .setTitle("NRadio")
+                        .build()
+                )
+                .build()
+            return Futures.immediateFuture(LibraryResult.ofItem(root, params))
+        }
+
+        override fun onGetChildren(
+            session: MediaLibrarySession,
+            browser: MediaSession.ControllerInfo,
+            parentId: String,
+            page: Int,
+            pageSize: Int,
+            params: LibraryParams?
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            val future = com.google.common.util.concurrent.SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
+            serviceScope.launch {
+                val items = when (parentId) {
+                    "root_nradio" -> listOf(
+                        crearNodoCarpeta("cat_fav", "Favoritas"),
+                        crearNodoCarpeta("cat_fm", "Banda FM"),
+                        crearNodoCarpeta("cat_am", "Banda AM / Onda Media")
+                    )
+                    "cat_fav" -> favoritosRepository.observarTodasFavoritas().first().map { crearNodoEmisora(it) }
+                    "cat_fm" -> emisorasRepository.obtenerEmisoras().first().filter { it.banda == BandaRadio.FM }.map { crearNodoEmisora(it) }
+                    "cat_am" -> emisorasRepository.obtenerEmisoras().first().filter { it.banda == BandaRadio.AM }.map { crearNodoEmisora(it) }
+                    else -> emptyList()
+                }
+                future.set(LibraryResult.ofItemList(ImmutableList.copyOf(items), params))
+            }
+            return future
+        }
+
+        private fun crearNodoCarpeta(id: String, titulo: String): MediaItem = MediaItem.Builder()
+            .setMediaId(id)
+            .setMediaMetadata(
+                androidx.media3.common.MediaMetadata.Builder()
+                    .setIsBrowsable(true)
+                    .setIsPlayable(false)
+                    .setTitle(titulo)
+                    .build()
+            )
+            .build()
+
+        private fun crearNodoEmisora(em: es.jlrn.miradio.core.domain.model.Emisora): MediaItem = MediaItem.Builder()
+            .setMediaId(em.id)
+            .setUri(em.streamUrl)
+            .setMediaMetadata(
+                androidx.media3.common.MediaMetadata.Builder()
+                    .setIsBrowsable(false)
+                    .setIsPlayable(true)
+                    .setTitle(em.nombre)
+                    .setSubtitle("${em.frecuencia} • ${em.genero}")
+                    .build()
+            )
+            .build()
     }
 }

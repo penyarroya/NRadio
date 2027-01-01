@@ -51,6 +51,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     var mostrarAjustes by remember { mutableStateOf(false) }
     var mostrarBuscador by remember { mutableStateOf(false) }
     var menuGenero by remember { mutableStateOf(false) }
+    var menuTema by remember { mutableStateOf(false) }
     var ultimoGenero by remember { mutableStateOf("Todas") }
 
     val generosDisponibles = listOf("Todas", "Generalista", "Noticias", "Deportes", "Música", "Pop / Hits", "Rock", "Clásica / Jazz", "Cultura", "Local")
@@ -84,12 +85,14 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
         }
     }
     val bordeExt = Color(temaVisual.bordeDialHex)
+    val coloresTema = if (temaVisual.esClaro) lightColorScheme(primary = Color(temaVisual.acentoDialHex), background = Color(temaVisual.fondoAppHex), surface = Color(temaVisual.superficieHex), onSurface = Color(temaVisual.textoPrincipalHex), primaryContainer = Color(temaVisual.acentoDialHex).copy(alpha = 0.16f)) else darkColorScheme(primary = Color(temaVisual.acentoDialHex), background = Color(temaVisual.fondoAppHex), surface = Color(temaVisual.superficieHex), onSurface = Color(temaVisual.textoPrincipalHex), primaryContainer = Color(temaVisual.acentoDialHex).copy(alpha = 0.22f))
+    MaterialTheme(colorScheme = coloresTema) {
     val acentoExt = Color(temaVisual.acentoDialHex)
     Surface(
-        modifier = Modifier.fillMaxSize().systemBarsPadding().padding(4.dp),
+        modifier = Modifier.fillMaxSize().systemBarsPadding().padding(6.dp),
         shape = RoundedCornerShape(22.dp),
-        border = BorderStroke(1.5.dp, Brush.verticalGradient(listOf(acentoExt.copy(alpha = 0.7f), bordeExt, acentoExt.copy(alpha = 0.7f)))),
-        color = MaterialTheme.colorScheme.background
+        border = BorderStroke(2.dp, Brush.verticalGradient(listOf(acentoExt, bordeExt, acentoExt))),
+        color = Color(temaVisual.fondoAppHex)
     ) {
     Scaffold(
         topBar = {
@@ -117,6 +120,19 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                                 style = MaterialTheme.typography.titleMedium,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
+                        }
+                    }
+                    Box {
+                        IconButton(onClick = { menuTema = true }) {
+                            Text("🎨", style = MaterialTheme.typography.titleMedium)
+                        }
+                        DropdownMenu(expanded = menuTema, onDismissRequest = { menuTema = false }) {
+                            es.jlrn.miradio.core.domain.model.TemaVisual.entries.forEach { t ->
+                                DropdownMenuItem(
+                                    text = { Text(t.titulo, fontWeight = if (temaVisual == t) FontWeight.Bold else FontWeight.Normal) },
+                                    onClick = { viewModel.cambiarTemaVisual(t); menuTema = false }
+                                )
+                            }
                         }
                     }
                     IconButton(onClick = { mostrarBuscador = !mostrarBuscador }) {
@@ -229,6 +245,8 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     }
     }
 }
+}
+
 @Composable
 private fun TarjetaEmisora(emisora: Emisora, activa: Boolean, onClick: () -> Unit, onToggleFav: () -> Unit) {
     ElevatedCard(

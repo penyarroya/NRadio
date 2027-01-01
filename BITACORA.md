@@ -179,3 +179,9 @@
 * **Marco Exterior Unificado:** Borde sutil degradado alrededor de toda la pantalla acorde al *Look & Feel* elegido, integrando cabecera, dial y lista de emisoras.
 * **Bloqueo Inteligente de Lista (🔒 rojo / 🔓):** Permite hacer *scroll* por el catálogo mientras protege las tarjetas frente a toques accidentales sin oscurecer ni bloquear el resto de controles.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.1.apk (ersionCode = 61).
+---
+
+## Selector Rápido de Temas en Cabecera y Velocidad 1.0x Estricta (8.2 · 01/01/2027)
+* **Paleta 🎨 en Cabecera:** Cambio instantáneo entre los 4 estilos visuales (*Estudio Hi-Fi Ámbar, Medianoche Cian, Consola Esmeralda, Aluminio Día*) afectando a toda la aplicación y al marco exterior.
+* **Audio a Velocidad 1.00x Estricta:** Desactivación de la aceleración automática de latencia en DefaultLivePlaybackSpeedControl para evitar audio acelerado en emuladores.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.2.apk (ersionCode = 62).
