@@ -245,3 +245,7 @@
 ## Limpieza Automática del Despertador Tras Sonar (9.6 · 01/01/2027)
 * **Auto-Desactivación Inmediata:** Al cumplirse la hora programada, tanto RadioPlaybackService como RadioPlayerViewModel eliminan automáticamente la alarma de SharedPreferences y de la barra superior.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v9.6.apk (ersionCode = 76).
+---
+
+## Cierre Documental Integral (9.6 · 01/01/2027)
+* **Sincronización Total:** Alineación de README.md, BITACORA.md e INFORMETECNICO.md con la arquitectura final 9.6 (ersionCode = 76, despertador híbrido con auto-limpieza, DespertadorReceiver AOSP y arranque directo en ForegroundService).

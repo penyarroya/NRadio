@@ -153,3 +153,9 @@ En compilaciones `Release` con `isMinifyEnabled = true`, la deserialización gen
 * **Cabecera Despejada con Menú Unificado (`NRadio ▾`):** El distintivo principal actúa como disparador de `DropdownMenu` centralizando el acceso al **Modo Salpicadero**, la programación del **Despertador Musical** y la selección de **Look & Feel**, optimizando el espacio horizontal en pantallas móviles.
 * **Despertador con Reloj Nativo (`TimePickerDialog`) y Píldora Contextual (`⏰ HH:mm`):** Selección libre de hora y minuto exacta; mientras la alarma está armada, la cabecera muestra una píldora luminosa interactiva que permite modificar la hora o cancelar la alarma en un toque.
 * **Modo Salpicadero Desplazable (`PanelModoConduccion`):** Renderiza el catálogo filtrado completo mediante `LazyColumn` con botones táctiles de `68.dp` y controles de transporte de alto contraste (`⏮ / ⏯ / ⏭`).
+### 7.5. Despertador Universal AOSP y Auto-Limpieza (`v9.1` – `v9.6`)
+* **Arquitectura de Disparo Universal (`DespertadorReceiver` + `AlarmManager`):**
+  * Combina `AlarmManager.setAlarmClock` / `setAndAllowWhileIdle` (estándar AOSP compatible con Android 8–16+ sin excepciones `SecurityException` en instalaciones externas) con un supervisor de precisión al segundo en `RadioPlayerViewModel`.
+  * Al cumplirse la hora programada, `DespertadorReceiver` lanza `RadioPlaybackService` con `ACTION_DESPERTADOR_PLAY`, iniciando notificación `Foreground` inmediata (`startForeground`) y sintonizando automáticamente la emisora favorita o activa.
+* **Auto-Desactivación en Disco y UI (`v9.6`):**
+  * Tanto el servicio de audio como el `ViewModel` eliminan la clave `alarma_hora` de `SharedPreferences("nradio_ui_prefs")` y cancelan el `PendingIntent` en cuanto se dispara el despertador, retirando al instante la píldora `⏰ HH:mm` de la barra superior.
