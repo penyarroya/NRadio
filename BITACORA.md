@@ -203,3 +203,8 @@
 ## Menú Desplegable Central NRadio ▾ (8.7 · 01/01/2027)
 * **Cabecera Limpia y Espaciosa:** Conversión del logotipo NRadio ▾ en menú principal interactivo que agrupa *Modo Salpicadero (🚗)*, *Despertador Musical (⏰)* y *Look & Feel (🎨)*, eliminando iconos saturados en la barra superior.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.7.apk (ersionCode = 67).
+---
+
+## Selector Horario Libre para Despertador (8.8 · 01/01/2027)
+* **Reloj Selector Nativo (TimePickerDialog):** Sustitución de horas predefinidas por selección libre de hora y minuto exacta desde el menú NRadio ▾ y desde Ajustes, con opción rápida de apagado.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.8.apk (ersionCode = 68).
