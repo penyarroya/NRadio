@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import es.jlrn.miradio.core.domain.model.GeografiaEspana
 import es.jlrn.miradio.core.domain.model.PerfilEcualizador
+import es.jlrn.miradio.core.domain.model.TemaVisual
 
 @Composable
 internal fun PanelAjustesContenido(
@@ -23,6 +24,8 @@ internal fun PanelAjustesContenido(
     provinciaSel: String,
     perfilEq: PerfilEcualizador,
     minutosApagado: Int?,
+    temaVisual: TemaVisual = TemaVisual.ESTUDIO_AMBAR,
+    onSelectTema: (TemaVisual) -> Unit = {},
     onSelectPais: (String) -> Unit,
     onSelectComunidad: (String) -> Unit,
     onSelectProvincia: (String) -> Unit,

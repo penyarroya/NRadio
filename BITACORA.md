@@ -166,3 +166,10 @@
 * **Retorno Inteligente al Último Género:** Al regresar desde Favoritas, Recientes o Grabaciones, pulsar el selector de género restaura inmediatamente la última selección activa (Todas o el género elegido) sin abrir el desplegable.
 * **Visibilidad Global en Listas Personales:** Favoritas y Recientes muestran todas las emisoras guardadas independientemente de la banda activa.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v7.4.apk (ersionCode = 58).
+---
+
+## Rediseño Visual Hi-Fi, Temas Intercambiables y Bloqueo Total (8.0 · 01/01/2027)
+* **Carátula Moderna con Borde Luminoso y 4 Estilos (*Look & Feel*):** Selector de temas (*Estudio Hi-Fi Ámbar, Medianoche Cian, Consola Esmeralda, Aluminio Día*) en Ajustes con borde degradado sutil.
+* **Bloqueo Total Anti-Toques (🔒 BLOQUEADO / 🔓):** Escudo visual completo sobre dial, listas y reproductor con indicador rojo inequívoco en cabecera.
+* **Inicio en ⏻ OFF:** Estado inicial sincronizado con el silencio real hasta pulsar encendido o sintonizar.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.0.apk (ersionCode = 60).

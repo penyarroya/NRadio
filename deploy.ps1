@@ -2,7 +2,7 @@ param([string]$Mensaje = "chore: actualizacion NRadio")
 $ErrorActionPreference = "Stop"
 
 Write-Host "=== 1. COMPILANDO DEBUG Y RELEASE ===" -ForegroundColor Cyan
-.\gradlew installDebug assembleRelease
+.\gradlew assembleDebug assembleRelease
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[ERROR] La compilacion fallo. No se subira a GitHub." -ForegroundColor Red
     exit 1

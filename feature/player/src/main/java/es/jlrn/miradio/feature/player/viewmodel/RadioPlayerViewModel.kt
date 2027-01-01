@@ -31,7 +31,7 @@ class RadioPlayerViewModel @Inject constructor(
     private val _autoPlayAuriculares = MutableStateFlow(true)
     val autoPlayAuriculares: StateFlow<Boolean> = _autoPlayAuriculares.asStateFlow()
 
-    private val _radioEncendida = MutableStateFlow(true)
+    private val _radioEncendida = MutableStateFlow(false)
     val radioEncendida: StateFlow<Boolean> = _radioEncendida.asStateFlow()
 
     private val _todasEmisoras = MutableStateFlow<List<Emisora>>(emptyList())
@@ -64,6 +64,8 @@ class RadioPlayerViewModel @Inject constructor(
     val escaneando: StateFlow<Boolean> = _escaneando.asStateFlow()
 
     private val _dialBloqueado = MutableStateFlow(false)
+    private val _temaVisual = MutableStateFlow(TemaVisual.ESTUDIO_AMBAR)
+    val temaVisual: StateFlow<TemaVisual> = _temaVisual.asStateFlow()
     val dialBloqueado: StateFlow<Boolean> = _dialBloqueado.asStateFlow()
 
     val idsFavoritos: StateFlow<Set<String>> = favoritosRepo.observarIdsFavoritos()
@@ -312,6 +314,7 @@ class RadioPlayerViewModel @Inject constructor(
     }
 
     fun alternarBloqueoDial() { _dialBloqueado.value = !_dialBloqueado.value }
+    fun cambiarTemaVisual(tema: TemaVisual) { _temaVisual.value = tema }
     fun cambiarPerfilEcualizador(perfil: PerfilEcualizador) = audioController.aplicarPerfilEcualizador(perfil)
     fun alternarGrabacion() {
         audioController.alternarGrabacion()

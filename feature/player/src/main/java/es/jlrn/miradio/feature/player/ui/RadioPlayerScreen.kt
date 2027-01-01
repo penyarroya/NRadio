@@ -1,6 +1,5 @@
 package es.jlrn.miradio.feature.player.ui
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,10 +11,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,209 +27,225 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val emisoras by viewModel.emisorasFiltradas.collectAsState()
     val busqueda by viewModel.busqueda.collectAsState()
     val banda by viewModel.bandaSeleccionada.collectAsState()
+    val pais by viewModel.paisSeleccionado.collectAsState()
+    val comunidad by viewModel.comunidadSeleccionada.collectAsState()
+    val provincia by viewModel.provinciaSeleccionada.collectAsState()
     val categoria by viewModel.categoriaSeleccionada.collectAsState()
-    val frecuenciaDial by viewModel.frecuenciaDial.collectAsState()
-    val minutosApagado by viewModel.minutosApagado.collectAsState()
-    val perfilEq by viewModel.perfilEcualizador.collectAsState()
-    val escaneando by viewModel.escaneando.collectAsState()
-    val paisSel by viewModel.paisSeleccionado.collectAsState()
-    val comSel by viewModel.comunidadSeleccionada.collectAsState()
-    val provSel by viewModel.provinciaSeleccionada.collectAsState()
+    val freqDial by viewModel.frecuenciaDial.collectAsState()
     val radioEncendida by viewModel.radioEncendida.collectAsState()
-    val auricularesConectados by viewModel.auricularesConectados.collectAsState()
+    val auriculares by viewModel.auricularesConectados.collectAsState()
+    val autoPlayAuriculares by viewModel.autoPlayAuriculares.collectAsState()
+    val perfilEq by viewModel.perfilEcualizador.collectAsState()
+    val minutosApagado by viewModel.minutosApagado.collectAsState()
+    val escaneando by viewModel.escaneando.collectAsState()
     val dialBloqueado by viewModel.dialBloqueado.collectAsState()
     val idsFavoritos by viewModel.idsFavoritos.collectAsState()
     val grabando by viewModel.grabando.collectAsState()
     val segundosGrab by viewModel.segundosGrabacion.collectAsState()
     val metadatosDirecto by viewModel.metadatosDirecto.collectAsState()
+    val temaVisual by viewModel.temaVisual.collectAsState()
 
     var mostrarAjustes by remember { mutableStateOf(false) }
     var mostrarBuscador by remember { mutableStateOf(false) }
     var menuGenero by remember { mutableStateOf(false) }
     var ultimoGenero by remember { mutableStateOf("Todas") }
+
+    val generosDisponibles = listOf("Todas", "Generalista", "Noticias", "Deportes", "Música", "Pop / Hits", "Rock", "Clásica / Jazz", "Cultura", "Local")
+    val activa = estado.emisoraActiva()
     val listState = rememberLazyListState()
 
-    val emisoraActivaId = estado.emisoraActiva()?.id
-    LaunchedEffect(emisoraActivaId, emisoras.size) {
-        if (emisoraActivaId != null) {
-            val idx = emisoras.indexOfFirst { it.id == emisoraActivaId }
-            if (idx >= 0) {
-                listState.animateScrollToItem(idx)
-            }
+    LaunchedEffect(activa?.id, emisoras.size) {
+        if (activa != null) {
+            val idx = emisoras.indexOfFirst { it.id == activa.id }
+            if (idx >= 0) listState.animateScrollToItem(idx)
         }
     }
 
-    val generosDisponibles = listOf("Todas", "Generalista", "Noticias", "Deportes", "Música", "Pop / Hits", "Rock", "Clásica / Jazz", "Cultura", "Local")
-
-    if (mostrarAjustes) {
+    if (mostrarAjustes && !dialBloqueado) {
         ModalBottomSheet(onDismissRequest = { mostrarAjustes = false }) {
             PanelAjustesContenido(
-                paisSel = paisSel,
-                comunidadSel = comSel,
-                provinciaSel = provSel,
-                perfilEq = perfilEq,
-                minutosApagado = minutosApagado,
+                paisSel = pais,
                 onSelectPais = viewModel::seleccionarPais,
+                comunidadSel = comunidad,
                 onSelectComunidad = viewModel::seleccionarComunidad,
+                provinciaSel = provincia,
                 onSelectProvincia = viewModel::seleccionarProvincia,
+                perfilEq = perfilEq,
                 onSelectEq = viewModel::cambiarPerfilEcualizador,
+                minutosApagado = minutosApagado,
                 onSelectTimer = viewModel::programarApagado,
+                temaVisual = temaVisual,
+                onSelectTema = viewModel::cambiarTemaVisual,
                 onCerrar = { mostrarAjustes = false }
             )
         }
     }
-
     Scaffold(
         topBar = {
             TopAppBar(
                 title = {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Column {
-                            Text("NRadio", fontWeight = FontWeight.ExtraBold)
-                            val subZona = if (paisSel != "ES") paisSel else if (provSel != "Todas") provSel else comSel
-                            Text(subZona, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-                        }
-                        if (auricularesConectados) {
-                            IconoAuriculares(color = MaterialTheme.colorScheme.primary)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("NRadio", fontWeight = FontWeight.Black)
+                        if (auriculares) {
+                            Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                                Text("🎧", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                            }
                         }
                     }
                 },
                 actions = {
-                    IconButton(onClick = viewModel::alternarBloqueoDial) {
-                        Text(if (dialBloqueado) "🔒" else "🔓", style = MaterialTheme.typography.titleMedium)
-                    }
-                    IconButton(onClick = { mostrarBuscador = !mostrarBuscador; if (!mostrarBuscador) viewModel.onBusquedaCambio("") }) {
-                        val colorIcono = MaterialTheme.colorScheme.onSurface
-                        Canvas(modifier = Modifier.size(20.dp)) {
-                            if (mostrarBuscador) {
-                                drawLine(colorIcono, Offset(2f, 2f), Offset(size.width - 2f, size.height - 2f), 4f, StrokeCap.Round)
-                                drawLine(colorIcono, Offset(size.width - 2f, 2f), Offset(2f, size.height - 2f), 4f, StrokeCap.Round)
-                            } else {
-                                val r = size.minDimension * 0.34f
-                                val c = Offset(size.width * 0.42f, size.height * 0.42f)
-                                drawCircle(colorIcono, radius = r, center = c, style = Stroke(width = 4f))
-                                drawLine(colorIcono, Offset(c.x + r * 0.7f, c.y + r * 0.7f), Offset(size.width - 2f, size.height - 2f), 4.5f, StrokeCap.Round)
-                            }
+                    if (dialBloqueado) {
+                        FilledTonalButton(
+                            onClick = viewModel::alternarBloqueoDial,
+                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFFD32F2F), contentColor = Color.White),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.height(32.dp)
+                        ) {
+                            Text("🔒 BLOQUEADO", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black)
+                        }
+                    } else {
+                        IconButton(onClick = viewModel::alternarBloqueoDial) {
+                            Text("🔓", style = MaterialTheme.typography.titleMedium)
+                        }
+                        IconButton(onClick = { mostrarBuscador = !mostrarBuscador }) {
+                            Text("🔍", style = MaterialTheme.typography.titleMedium)
+                        }
+                        IconButton(onClick = { mostrarAjustes = true }) {
+                            Text("⚙", style = MaterialTheme.typography.titleLarge)
+                        }
+                        FilledTonalButton(
+                            onClick = viewModel::alternarEncendido,
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = if (radioEncendida) Color(0xFF00C853) else Color(0xFFD32F2F),
+                                contentColor = Color.White
+                            ),
+                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                            modifier = Modifier.height(32.dp)
+                        ) {
+                            Text(if (radioEncendida) "⏻ ON" else "⏻ OFF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                         }
                     }
-                    IconButton(onClick = { mostrarAjustes = true }) {
-                        Text("⚙", style = MaterialTheme.typography.titleLarge)
-                    }
-                    Button(
-                        onClick = viewModel::alternarEncendido,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (radioEncendida) Color(0xFF00C853) else Color(0xFFD32F2F),
-                            contentColor = Color.White
-                        ),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-                        modifier = Modifier.padding(end = 8.dp).height(34.dp),
-                        shape = RoundedCornerShape(50)
-                    ) {
-                        Text(if (radioEncendida) "⏻ ON" else "⏻ OFF", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black)
-                    }
+                    Spacer(modifier = Modifier.width(6.dp))
                 }
             )
         },
         bottomBar = {
-            if (radioEncendida) {
-                val activa = estado.emisoraActiva()
+            if (activa != null) {
                 ReproductorInferior(
                     estado = estado,
-                    esFavorita = activa != null && activa.id in idsFavoritos,
+                    esFavorita = activa.id in idsFavoritos,
                     grabando = grabando,
                     segundosGrabacion = segundosGrab,
-                    onToggleFav = { if (activa != null) viewModel.alternarFavorito(activa) },
+                    onToggleFav = { viewModel.alternarFavorito(activa) },
                     onToggleRec = viewModel::alternarGrabacion,
                     onPlayPause = viewModel::alternarPlayPause,
                     onStop = viewModel::detener
                 )
             }
         }
-    ) { padding ->        Column(
-            modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            PanelDialAnalogico(
-                banda = banda,
-                frecuencia = frecuenciaDial,
-                enDirecto = radioEncendida && estado is EstadoReproduccion.Reproduciendo,
-                metadatosDirecto = metadatosDirecto,
-                onCambioBanda = { if (!dialBloqueado) viewModel.cambiarBanda(it) },
-                onCambioFrecuencia = { if (!dialBloqueado) viewModel.moverDial(it) },
-                onSoltarDial = { if (!dialBloqueado) viewModel.sintonizarPorDial(it) },
-                escaneando = escaneando || dialBloqueado,
-                onScanAtras = { if (!dialBloqueado) viewModel.iniciarBarridoAutomatico(false) },
-                onScanAdelante = { if (!dialBloqueado) viewModel.iniciarBarridoAutomatico(true) }
-            )
-            if (mostrarBuscador) {
-                OutlinedTextField(
-                    value = busqueda,
-                    onValueChange = viewModel::onBusquedaCambio,
-                    modifier = Modifier.fillMaxWidth(),
-                    placeholder = { Text("Buscar cadena, ciudad o frecuencia...") },
-                    singleLine = true,
-                    shape = RoundedCornerShape(12.dp)
+    ) { padding ->
+        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            Column(
+                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                PanelDialAnalogico(
+                    banda = banda,
+                    frecuencia = freqDial,
+                    enDirecto = radioEncendida && estado is EstadoReproduccion.Reproduciendo,
+                    metadatosDirecto = metadatosDirecto,
+                    temaVisual = temaVisual,
+                    onCambioBanda = viewModel::cambiarBanda,
+                    onCambioFrecuencia = viewModel::moverDial,
+                    onSoltarDial = viewModel::sintonizarPorDial,
+                    escaneando = escaneando,
+                    onScanAtras = { viewModel.iniciarBarridoAutomatico(false) },
+                    onScanAdelante = { viewModel.iniciarBarridoAutomatico(true) }
                 )
-            }
-            val esGenero = categoria in generosDisponibles
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                item {
-                    Box {
-                        FilterChip(
-                            selected = esGenero,
-                            onClick = { if (!esGenero) viewModel.seleccionarCategoria(ultimoGenero) else menuGenero = true },
-                            label = { Text(if (ultimoGenero == "Todas") "Todas ▾" else "$ultimoGenero ▾", fontWeight = FontWeight.Bold) }
-                        )
-                        DropdownMenu(expanded = menuGenero, onDismissRequest = { menuGenero = false }) {
-                            generosDisponibles.forEach { gen ->
-                                DropdownMenuItem(
-                                    text = { Text(if (gen == "Todas") "Todas las emisoras" else gen, fontWeight = if (categoria == gen) FontWeight.Bold else FontWeight.Normal) },
-                                    onClick = { ultimoGenero = gen; viewModel.seleccionarCategoria(gen); menuGenero = false }
-                                )
+
+                if (mostrarBuscador) {
+                    OutlinedTextField(
+                        value = busqueda,
+                        onValueChange = viewModel::onBusquedaCambio,
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text("Buscar cadena, ciudad o frecuencia...") }
+                    )
+                }
+
+                val esGenero = categoria in generosDisponibles
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    item {
+                        Box {
+                            FilterChip(
+                                selected = esGenero,
+                                onClick = { if (!esGenero) viewModel.seleccionarCategoria(ultimoGenero) else menuGenero = true },
+                                label = { Text(if (ultimoGenero == "Todas") "Todas ▾" else "$ultimoGenero ▾", fontWeight = FontWeight.Bold) }
+                            )
+                            DropdownMenu(expanded = menuGenero, onDismissRequest = { menuGenero = false }) {
+                                generosDisponibles.forEach { gen ->
+                                    DropdownMenuItem(
+                                        text = { Text(if (gen == "Todas") "Todas las emisoras" else gen, fontWeight = if (categoria == gen) FontWeight.Bold else FontWeight.Normal) },
+                                        onClick = { ultimoGenero = gen; viewModel.seleccionarCategoria(gen); menuGenero = false }
+                                    )
+                                }
                             }
                         }
                     }
+                    items(listOf("Favoritas", "Recientes", "Grabaciones")) { tab ->
+                        FilterChip(selected = categoria == tab, onClick = { viewModel.seleccionarCategoria(tab) }, label = { Text(tab) })
+                    }
                 }
-                items(listOf("Favoritas", "Recientes", "Grabaciones")) { tab ->
-                    FilterChip(selected = categoria == tab, onClick = { viewModel.seleccionarCategoria(tab) }, label = { Text(tab) })
+
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    contentPadding = PaddingValues(bottom = 16.dp)
+                ) {
+                    items(emisoras, key = { it.id }) { emisora ->
+                        TarjetaEmisora(
+                            emisora = emisora,
+                            activa = activa?.id == emisora.id,
+                            onClick = { viewModel.sintonizar(emisora) },
+                            onToggleFav = { if (emisora.id.startsWith("rec_")) viewModel.eliminarGrabacion(emisora) else viewModel.alternarFavorito(emisora) }
+                        )
+                    }
                 }
             }
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(bottom = 16.dp)
-            ) {
-                items(emisoras) { emisora ->
-                    TarjetaEmisora(
-                        emisora = emisora,
-                        seleccionada = radioEncendida && estado.emisoraActiva()?.id == emisora.id,
-                        bloqueada = dialBloqueado,
-                        onClick = { if (!dialBloqueado) viewModel.sintonizar(emisora) },
-                        onToggleFav = { if (emisora.id.startsWith("rec_")) viewModel.eliminarGrabacion(emisora) else viewModel.alternarFavorito(emisora) }
-                    )
+
+            if (dialBloqueado) {
+                Surface(
+                    modifier = Modifier.fillMaxSize().clickable(enabled = false) {},
+                    color = Color.Black.copy(alpha = 0.52f)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = Color(0xFFD32F2F),
+                            shadowElevation = 8.dp
+                        ) {
+                            Text(
+                                text = "🔒 Pantalla bloqueada · Pulsa arriba para desbloquear",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.labelMedium,
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 }
-
 @Composable
-private fun IconoAuriculares(color: Color) {
-    Canvas(modifier = Modifier.size(18.dp)) {
-        val w = size.width
-        val h = size.height
-        drawArc(color = color, startAngle = 180f, sweepAngle = 180f, useCenter = false, style = Stroke(width = 3f))
-        drawRoundRect(color = color, topLeft = Offset(0f, h * 0.45f), size = androidx.compose.ui.geometry.Size(w * 0.26f, h * 0.45f))
-        drawRoundRect(color = color, topLeft = Offset(w * 0.74f, h * 0.45f), size = androidx.compose.ui.geometry.Size(w * 0.26f, h * 0.45f))
-    }
-}
-
-@Composable
-private fun TarjetaEmisora(emisora: Emisora, seleccionada: Boolean, bloqueada: Boolean, onClick: () -> Unit, onToggleFav: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable(enabled = !bloqueada, onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = if (seleccionada) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant)
+private fun TarjetaEmisora(emisora: Emisora, activa: Boolean, onClick: () -> Unit, onToggleFav: () -> Unit) {
+    ElevatedCard(
+        modifier = Modifier.fillMaxWidth().clickable { onClick() },
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = if (activa) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface
+        )
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -241,12 +253,15 @@ private fun TarjetaEmisora(emisora: Emisora, seleccionada: Boolean, bloqueada: B
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("${emisora.frecuencia} · ${emisora.provincia}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
-                Text(emisora.nombre, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(emisora.genero, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(emisora.nombre, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("${emisora.frecuencia} • ${emisora.genero}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = onToggleFav) {
-                Text(text = if (emisora.id.startsWith("rec_")) "🗑" else if (emisora.esFavorita) "♥" else "♡", style = MaterialTheme.typography.titleLarge, color = if (emisora.id.startsWith("rec_")) MaterialTheme.colorScheme.error else if (emisora.esFavorita) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    text = if (emisora.id.startsWith("rec_")) "🗑" else if (emisora.esFavorita) "♥" else "♡",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = if (emisora.id.startsWith("rec_")) MaterialTheme.colorScheme.error else if (emisora.esFavorita) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }
