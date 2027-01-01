@@ -56,6 +56,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     var mostrarBuscador by remember { mutableStateOf(false) }
     var menuGenero by remember { mutableStateOf(false) }
     var menuNRadio by remember { mutableStateOf(false) }
+    var menuPildoraAlarma by remember { mutableStateOf(false) }
     var subMenuTema by remember { mutableStateOf(false) }
     val abrirSelectorHora = {
         val cal = java.util.Calendar.getInstance()
@@ -190,21 +191,33 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                             )
                         }
                         if (alarmaTexto != null) {
-                            Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = acentoExt.copy(alpha = 0.22f),
-                                border = BorderStroke(1.dp, acentoExt),
-                                modifier = Modifier.clickable { abrirSelectorHora() }
-                            ) {
-                                Text(
-                                    text = "⏰ $alarmaTexto",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Black,
-                                    color = acentoExt,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
-                                )
+                            Box {
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = acentoExt.copy(alpha = 0.22f),
+                                    border = BorderStroke(1.dp, acentoExt),
+                                    modifier = Modifier.clickable { menuPildoraAlarma = true }
+                                ) {
+                                    Text(
+                                        text = "⏰ $alarmaTexto",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Black,
+                                        color = acentoExt,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                    )
+                                }
+                                DropdownMenu(expanded = menuPildoraAlarma, onDismissRequest = { menuPildoraAlarma = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text("⏰ Cambiar hora...", fontWeight = FontWeight.SemiBold) },
+                                        onClick = { menuPildoraAlarma = false; abrirSelectorHora() }
+                                    )
+                                    DropdownMenuItem(
+                                        text = { Text("✕ Cancelar alarma", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) },
+                                        onClick = { menuPildoraAlarma = false; viewModel.programarDespertador(null, null) }
+                                    )
+                                }
                             }
                         }
                     }

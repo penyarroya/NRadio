@@ -214,3 +214,8 @@
 * **Aviso Permanente en Cabecera (⏰ HH:mm):** Indicador luminoso interactivo en la barra principal mientras el despertador está programado.
 * **Modo Salpicadero Completo:** Lista desplazable (LazyColumn) con todas las emisoras disponibles en botones extragrandes (68.dp) y tipografía de alto contraste.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.9.apk (ersionCode = 69).
+---
+
+## Control Rápido desde Píldora de Despertador (9.0 · 01/01/2027)
+* **Menú Contextual en Píldora ⏰ HH:mm:** Al pulsar el indicador de alarma en la barra superior permite cambiar la hora o cancelar el despertador directamente.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v9.0.apk (ersionCode = 70).
