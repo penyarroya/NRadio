@@ -55,7 +55,9 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     var mostrarAjustes by remember { mutableStateOf(false) }
     var mostrarBuscador by remember { mutableStateOf(false) }
     var menuGenero by remember { mutableStateOf(false) }
-    var menuTema by remember { mutableStateOf(false) }
+    var menuNRadio by remember { mutableStateOf(false) }
+    var subMenuTema by remember { mutableStateOf(false) }
+    var subMenuAlarma by remember { mutableStateOf(false) }
     var ultimoGenero by remember { mutableStateOf("Todas") }
 
     val generosDisponibles = listOf("Todas", "Generalista", "Noticias", "Deportes", "Música", "Pop / Hits", "Rock", "Clásica / Jazz", "Cultura", "Local")
@@ -105,7 +107,60 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("NRadio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
+                        Box {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = acentoExt.copy(alpha = 0.14f),
+                                border = BorderStroke(1.dp, acentoExt.copy(alpha = 0.5f)),
+                                modifier = Modifier.clickable { menuNRadio = true; subMenuTema = false; subMenuAlarma = false }
+                            ) {
+                                Text(
+                                    text = "NRadio ▾",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Black,
+                                    color = acentoExt,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                            DropdownMenu(expanded = menuNRadio, onDismissRequest = { menuNRadio = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(if (modoCoche) "🚗 Salir Modo Salpicadero" else "🚗 Modo Salpicadero", fontWeight = FontWeight.Bold) },
+                                    onClick = { viewModel.alternarModoCoche(); menuNRadio = false }
+                                )
+                                HorizontalDivider()
+                                DropdownMenuItem(
+                                    text = { Text("⏰ Despertador (${alarmaTexto ?: "Off"}) ▸", fontWeight = FontWeight.SemiBold) },
+                                    onClick = { subMenuAlarma = !subMenuAlarma; subMenuTema = false }
+                                )
+                                if (subMenuAlarma) {
+                                    listOf(Pair("   • Desactivado", null), Pair("   • 07:30", Pair(7, 30)), Pair("   • 08:00", Pair(8, 0)), Pair("   • 08:30", Pair(8, 30)), Pair("   • 09:00", Pair(9, 0))).forEach { item ->
+                                        DropdownMenuItem(
+                                            text = { Text(item.first, style = MaterialTheme.typography.bodySmall) },
+                                            onClick = {
+                                                val h = item.second?.first
+                                                val m = item.second?.second
+                                                viewModel.programarDespertador(h, m)
+                                                menuNRadio = false
+                                            }
+                                        )
+                                    }
+                                }
+                                DropdownMenuItem(
+                                    text = { Text("🎨 Look & Feel ▸", fontWeight = FontWeight.SemiBold) },
+                                    onClick = { subMenuTema = !subMenuTema; subMenuAlarma = false }
+                                )
+                                if (subMenuTema) {
+                                    es.jlrn.miradio.core.domain.model.TemaVisual.entries.forEach { t ->
+                                        DropdownMenuItem(
+                                            text = { Text("   • ${t.titulo}", style = MaterialTheme.typography.bodySmall, fontWeight = if (temaVisual == t) FontWeight.Bold else FontWeight.Normal) },
+                                            onClick = { viewModel.cambiarTemaVisual(t); menuNRadio = false }
+                                        )
+                                    }
+                                }
+                            }
+                        }
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = if (auriculares) Color(0xFF00C853).copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant,
@@ -136,10 +191,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 },
                 actions = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                        IconButton(onClick = viewModel::alternarModoCoche, modifier = Modifier.size(34.dp)) {
-                            Text("🚗", style = MaterialTheme.typography.bodyLarge)
-                        }
-                        IconButton(onClick = viewModel::alternarBloqueoDial, modifier = Modifier.size(34.dp)) {
+                        IconButton(onClick = viewModel::alternarBloqueoDial, modifier = Modifier.size(36.dp)) {
                             Surface(
                                 shape = RoundedCornerShape(6.dp),
                                 color = if (dialBloqueado) Color(0xFFFF1744).copy(alpha = 0.22f) else Color.Transparent,
@@ -151,19 +203,6 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                                     style = MaterialTheme.typography.bodyLarge,
                                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                 )
-                            }
-                        }
-                        Box {
-                            IconButton(onClick = { menuTema = true }, modifier = Modifier.size(34.dp)) {
-                                Text("🎨", style = MaterialTheme.typography.bodyLarge)
-                            }
-                            DropdownMenu(expanded = menuTema, onDismissRequest = { menuTema = false }) {
-                                es.jlrn.miradio.core.domain.model.TemaVisual.entries.forEach { t ->
-                                    DropdownMenuItem(
-                                        text = { Text(t.titulo, fontWeight = if (temaVisual == t) FontWeight.Bold else FontWeight.Normal) },
-                                        onClick = { viewModel.cambiarTemaVisual(t); menuTema = false }
-                                    )
-                                }
                             }
                         }
                         IconButton(onClick = { mostrarBuscador = !mostrarBuscador }, modifier = Modifier.size(34.dp)) {

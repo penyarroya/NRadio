@@ -198,3 +198,8 @@
 * **Modo Conducción (🚗):** Interfaz de salpicadero con botones gigantes de alto contraste para acceso directo a emisoras y salto secuencial (⏮ / ⏯ / ⏭).
 * **Persistencia de *Look & Feel* y Salida Universal:** Almacenamiento en disco del tema visual seleccionado (🎨) y soporte universal de auriculares inalámbricos/USB/Wi-Fi (🎧).
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.5.apk (ersionCode = 65).
+---
+
+## Menú Desplegable Central NRadio ▾ (8.7 · 01/01/2027)
+* **Cabecera Limpia y Espaciosa:** Conversión del logotipo NRadio ▾ en menú principal interactivo que agrupa *Modo Salpicadero (🚗)*, *Despertador Musical (⏰)* y *Look & Feel (🎨)*, eliminando iconos saturados en la barra superior.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.7.apk (ersionCode = 67).
