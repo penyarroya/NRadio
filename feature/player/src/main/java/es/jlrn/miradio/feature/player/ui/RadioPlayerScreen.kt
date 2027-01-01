@@ -105,7 +105,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
             TopAppBar(
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("NRadio", fontWeight = FontWeight.Black)
+                        Text("NRadio", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
                         Surface(
                             shape = RoundedCornerShape(8.dp),
                             color = if (auriculares) Color(0xFF00C853).copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant,
@@ -135,52 +135,56 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                     }
                 },
                 actions = {
-                    IconButton(onClick = viewModel::alternarModoCoche) { Text("🚗", style = MaterialTheme.typography.titleMedium) }
-                    IconButton(onClick = viewModel::alternarBloqueoDial) {
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (dialBloqueado) Color(0xFFFF1744).copy(alpha = 0.2f) else Color.Transparent,
-                            border = if (dialBloqueado) BorderStroke(1.dp, Color(0xFFFF1744)) else null
-                        ) {
-                            Text(
-                                text = if (dialBloqueado) "🔒" else "🔓",
-                                color = if (dialBloqueado) Color(0xFFFF1744) else MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                            )
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        IconButton(onClick = viewModel::alternarModoCoche, modifier = Modifier.size(34.dp)) {
+                            Text("🚗", style = MaterialTheme.typography.bodyLarge)
                         }
-                    }
-                    Box {
-                        IconButton(onClick = { menuTema = true }) {
-                            Text("🎨", style = MaterialTheme.typography.titleMedium)
-                        }
-                        DropdownMenu(expanded = menuTema, onDismissRequest = { menuTema = false }) {
-                            es.jlrn.miradio.core.domain.model.TemaVisual.entries.forEach { t ->
-                                DropdownMenuItem(
-                                    text = { Text(t.titulo, fontWeight = if (temaVisual == t) FontWeight.Bold else FontWeight.Normal) },
-                                    onClick = { viewModel.cambiarTemaVisual(t); menuTema = false }
+                        IconButton(onClick = viewModel::alternarBloqueoDial, modifier = Modifier.size(34.dp)) {
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = if (dialBloqueado) Color(0xFFFF1744).copy(alpha = 0.22f) else Color.Transparent,
+                                border = if (dialBloqueado) BorderStroke(1.dp, Color(0xFFFF1744)) else null
+                            ) {
+                                Text(
+                                    text = if (dialBloqueado) "🔒" else "🔓",
+                                    color = if (dialBloqueado) Color(0xFFFF1744) else MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 1.dp)
                                 )
                             }
                         }
+                        Box {
+                            IconButton(onClick = { menuTema = true }, modifier = Modifier.size(34.dp)) {
+                                Text("🎨", style = MaterialTheme.typography.bodyLarge)
+                            }
+                            DropdownMenu(expanded = menuTema, onDismissRequest = { menuTema = false }) {
+                                es.jlrn.miradio.core.domain.model.TemaVisual.entries.forEach { t ->
+                                    DropdownMenuItem(
+                                        text = { Text(t.titulo, fontWeight = if (temaVisual == t) FontWeight.Bold else FontWeight.Normal) },
+                                        onClick = { viewModel.cambiarTemaVisual(t); menuTema = false }
+                                    )
+                                }
+                            }
+                        }
+                        IconButton(onClick = { mostrarBuscador = !mostrarBuscador }, modifier = Modifier.size(34.dp)) {
+                            Text("🔍", style = MaterialTheme.typography.bodyLarge)
+                        }
+                        IconButton(onClick = { mostrarAjustes = true }, modifier = Modifier.size(34.dp)) {
+                            Text("⚙", style = MaterialTheme.typography.titleMedium)
+                        }
+                        FilledTonalButton(
+                            onClick = viewModel::alternarEncendido,
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = if (radioEncendida) Color(0xFF00C853) else Color(0xFFD32F2F),
+                                contentColor = Color.White
+                            ),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                            modifier = Modifier.height(30.dp)
+                        ) {
+                            Text(if (radioEncendida) "⏻ ON" else "⏻ OFF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                        }
+                        Spacer(modifier = Modifier.width(4.dp))
                     }
-                    IconButton(onClick = { mostrarBuscador = !mostrarBuscador }) {
-                        Text("🔍", style = MaterialTheme.typography.titleMedium)
-                    }
-                    IconButton(onClick = { mostrarAjustes = true }) {
-                        Text("⚙", style = MaterialTheme.typography.titleLarge)
-                    }
-                    FilledTonalButton(
-                        onClick = viewModel::alternarEncendido,
-                        colors = ButtonDefaults.filledTonalButtonColors(
-                            containerColor = if (radioEncendida) Color(0xFF00C853) else Color(0xFFD32F2F),
-                            contentColor = Color.White
-                        ),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                        modifier = Modifier.height(32.dp)
-                    ) {
-                        Text(if (radioEncendida) "⏻ ON" else "⏻ OFF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                    }
-                    Spacer(modifier = Modifier.width(6.dp))
                 }
             )
         },
