@@ -230,3 +230,8 @@
 ## Blindaje de Permisos de Alarma Exacta en Android 12+ / MIUI (9.2 · 01/01/2027)
 * **Prevención de SecurityException:** Validación mediante AlarmManager.canScheduleExactAlarms() con respaldo setAndAllowWhileIdle y apertura guiada de ACTION_REQUEST_SCHEDULE_EXACT_ALARM si MIUI requiere activación manual.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v9.2.apk (ersionCode = 72).
+---
+
+## Despertador Inmediato Sin Pantallas Externas (9.4 · 01/01/2027)
+* **Programación Directa Universal:** Al aceptar la hora en el reloj se programa la alarma silenciosamente mediante setAlarmClock / setAndAllowWhileIdle sin abrir pantallas de ajustes del sistema.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v9.4.apk (ersionCode = 74).
