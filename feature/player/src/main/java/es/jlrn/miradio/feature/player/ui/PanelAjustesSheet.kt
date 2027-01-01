@@ -26,6 +26,8 @@ internal fun PanelAjustesContenido(
     minutosApagado: Int?,
     temaVisual: TemaVisual = TemaVisual.ESTUDIO_AMBAR,
     onSelectTema: (TemaVisual) -> Unit = {},
+    alarmaTexto: String? = null,
+    onSelectAlarma: (Int?, Int?) -> Unit = { _, _ -> },
     onSelectPais: (String) -> Unit,
     onSelectComunidad: (String) -> Unit,
     onSelectProvincia: (String) -> Unit,

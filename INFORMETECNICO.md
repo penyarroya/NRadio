@@ -1,4 +1,4 @@
-# Informe Técnico de Arquitectura e Ingeniería — NRadio (v7.4)
+# Informe Técnico de Arquitectura e Ingeniería — NRadio (v8.5)
 
 * **Identificador de paquete:** `es.jlrn.miradio`
 * **Versión actual:** `4.7` (`versionCode = 31`)
@@ -103,7 +103,7 @@ En compilaciones `Release` con `isMinifyEnabled = true`, la deserialización gen
 ## 5. Flujo de Compilación, Hardening y Entrega (`deploy.ps1`)
 
 1. **Seguridad de Manifiesto:** `android:allowBackup="false"` para impedir la extracción de datos locales mediante ADB.
-2. **Compilación Verificada:** El script `deploy.ps1` ejecuta `.\gradlew installDebug assembleRelease`, verifica `$LASTEXITCODE -eq 0`, copia el artefacto firmado a `app/build/outputs/apk/release/NRadio-v7.4.apk` y publica los cambios en la rama `main` de GitHub.
+2. **Compilación Verificada:** El script `deploy.ps1` ejecuta `.\gradlew installDebug assembleRelease`, verifica `$LASTEXITCODE -eq 0`, copia el artefacto firmado a `app/build/outputs/apk/release/NRadio-v8.5.apk` y publica los cambios en la rama `main` de GitHub.
 ---
 
 ## 6. Evolución Arquitectónica (`v4.8` – `v7.2` · Diciembre 2026)
@@ -134,3 +134,18 @@ En compilaciones `Release` con `isMinifyEnabled = true`, la deserialización gen
 * **Memoria de Filtro de Género y Listas Personales Universales (`v7.4`):**
   * La interfaz conserva el estado `ultimoGenero` al navegar hacia `Favoritas`, `Recientes` o `Grabaciones`, permitiendo retornar con un único toque al filtro de género previo sin desplegar el menú innecesariamente.
   * Las vistas `Favoritas` y `Recientes` muestran todas las emisoras almacenadas de forma transversal (independientemente de la banda FM/AM activa).
+---
+
+## 7. Suite Premium y Ergonomía Avanzada (`v8.0` – `v8.5` · Enero 2027)
+
+### 7.1. Sistema de Temas Intercambiables (*Look & Feel*) y Chasis Perimetral
+* **Paleta Dinámica (`TemaVisual.kt`):** Cuatro temas completos (*Estudio Hi-Fi Ámbar, Medianoche Cian, Consola Esmeralda, Aluminio Día*) accesibles desde el botón `🎨` en cabecera o desde Ajustes, con persistencia automática en `SharedPreferences` (`nradio_ui_prefs`) y marco exterior luminoso unificado (`BorderStroke` con degradado vertical).
+* **Bloqueo Focalizado en Lista (`🔒` rojo / `🔓`):** Protege las tarjetas del catálogo frente a pulsaciones accidentales manteniendo libre el desplazamiento (`LazyColumn`) y los controles principales.
+
+### 7.2. Salida Universal de Auriculares y Control Estricto de Velocidad (`v8.2` – `v8.4`)
+* **Monitorización Multi-Perfil (`MonitorAuriculares.kt`):** Detección en tiempo real mediante `AudioDeviceCallback` de auriculares Bluetooth A2DP, BLE Audio (`TYPE_BLE_HEADSET`, `TYPE_BLE_SPEAKER`), USB-C, cable y submix Wi-Fi con forzado de `AudioManager.MODE_NORMAL` y acceso directo `🎧` al selector multimedia del sistema.
+* **Velocidad 1.00x Estricta:** Configuración de `DefaultLivePlaybackSpeedControl` (`1.0f`) en `ExoPlayer` para evitar desviaciones de reloj en entornos virtualizados.
+
+### 7.3. Despertador Musical (`⏰`) y Modo Conducción (`🚗`) (`v8.5`)
+* **Despertador con Radio:** Corrutina supervisada en `RadioPlayerViewModel` vinculada al reloj del sistema (`Calendar`) que sintoniza automáticamente la emisora activa a la hora programada.
+* **Modo Conducción (`PanelModoConduccion`):** Vista alternativa de alto contraste con botones táctiles extragrandes (`56.dp`–`64.dp`) para cambio rápido de emisora y transporte (`⏮ / ⏯ / ⏭`) en vehículo.

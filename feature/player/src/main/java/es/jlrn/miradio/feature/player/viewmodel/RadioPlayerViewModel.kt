@@ -16,6 +16,7 @@ import kotlin.math.abs
 
 @HiltViewModel
 class RadioPlayerViewModel @Inject constructor(
+    @dagger.hilt.android.qualifiers.ApplicationContext private val context: android.content.Context,
     private val emisorasRepo: EmisorasRepository,
     private val favoritosRepo: FavoritosRepository,
     private val audioController: RadioAudioController
@@ -64,7 +65,13 @@ class RadioPlayerViewModel @Inject constructor(
     val escaneando: StateFlow<Boolean> = _escaneando.asStateFlow()
 
     private val _dialBloqueado = MutableStateFlow(false)
-    private val _temaVisual = MutableStateFlow(TemaVisual.ESTUDIO_AMBAR)
+    private val prefsUi = context.getSharedPreferences("nradio_ui_prefs", android.content.Context.MODE_PRIVATE)
+    private val _temaVisual = MutableStateFlow(runCatching { TemaVisual.valueOf(prefsUi.getString("tema", "ESTUDIO_AMBAR") ?: "ESTUDIO_AMBAR") }.getOrDefault(TemaVisual.ESTUDIO_AMBAR))
+    private val _modoCoche = MutableStateFlow(false)
+    val modoCoche: StateFlow<Boolean> = _modoCoche.asStateFlow()
+    private val _alarmaTexto = MutableStateFlow<String?>(null)
+    val alarmaTexto: StateFlow<String?> = _alarmaTexto.asStateFlow()
+    private var jobAlarma: kotlinx.coroutines.Job? = null
     val temaVisual: StateFlow<TemaVisual> = _temaVisual.asStateFlow()
     val dialBloqueado: StateFlow<Boolean> = _dialBloqueado.asStateFlow()
 
@@ -314,7 +321,33 @@ class RadioPlayerViewModel @Inject constructor(
     }
 
     fun alternarBloqueoDial() { _dialBloqueado.value = !_dialBloqueado.value }
-    fun cambiarTemaVisual(tema: TemaVisual) { _temaVisual.value = tema }
+    fun cambiarTemaVisual(tema: TemaVisual) { _temaVisual.value = tema; prefsUi.edit().putString("tema", tema.name).apply() }
+    fun alternarModoCoche() { _modoCoche.value = !_modoCoche.value }
+    fun programarDespertador(hora: Int?, minuto: Int?) {
+        jobAlarma?.cancel()
+        if (hora == null || minuto == null) { _alarmaTexto.value = null; return }
+        _alarmaTexto.value = String.format(java.util.Locale.US, "%02d:%02d", hora, minuto)
+        jobAlarma = viewModelScope.launch {
+            while (true) {
+                val cal = java.util.Calendar.getInstance()
+                if (cal.get(java.util.Calendar.HOUR_OF_DAY) == hora && cal.get(java.util.Calendar.MINUTE) == minuto) {
+                    val objetivo = ultimaEmisora ?: _todasEmisoras.value.firstOrNull()
+                    if (objetivo != null) sintonizar(objetivo)
+                    _alarmaTexto.value = null
+                    break
+                }
+                delay(15_000L)
+            }
+        }
+    }
+    fun saltarEmisora(adelante: Boolean) {
+        val lista = emisorasFiltradas.value.ifEmpty { _todasEmisoras.value }
+        if (lista.isEmpty()) return
+        val actualId = ultimaEmisora?.id
+        val idx = lista.indexOfFirst { it.id == actualId }
+        val n: Int = lista.size; val nuevoIdx: Int = if (idx < 0) 0 else if (adelante) (idx + 1) % n else (idx - 1 + n) % n
+        sintonizar(lista[nuevoIdx])
+    }
     fun cambiarPerfilEcualizador(perfil: PerfilEcualizador) = audioController.aplicarPerfilEcualizador(perfil)
     fun alternarGrabacion() {
         audioController.alternarGrabacion()

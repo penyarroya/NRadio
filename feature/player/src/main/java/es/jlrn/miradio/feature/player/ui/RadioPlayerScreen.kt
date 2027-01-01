@@ -48,6 +48,8 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val segundosGrab by viewModel.segundosGrabacion.collectAsState()
     val metadatosDirecto by viewModel.metadatosDirecto.collectAsState()
     val temaVisual by viewModel.temaVisual.collectAsState()
+    val modoCoche by viewModel.modoCoche.collectAsState()
+    val alarmaTexto by viewModel.alarmaTexto.collectAsState()
 
     val contexto = LocalContext.current
     var mostrarAjustes by remember { mutableStateOf(false) }
@@ -82,6 +84,8 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 onSelectTimer = viewModel::programarApagado,
                 temaVisual = temaVisual,
                 onSelectTema = viewModel::cambiarTemaVisual,
+                alarmaTexto = alarmaTexto,
+                onSelectAlarma = viewModel::programarDespertador,
                 onCerrar = { mostrarAjustes = false }
             )
         }
@@ -131,6 +135,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                     }
                 },
                 actions = {
+                    IconButton(onClick = viewModel::alternarModoCoche) { Text("🚗", style = MaterialTheme.typography.titleMedium) }
                     IconButton(onClick = viewModel::alternarBloqueoDial) {
                         Surface(
                             shape = RoundedCornerShape(8.dp),
@@ -195,6 +200,19 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
         }
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+            if (modoCoche) {
+                PanelModoConduccion(
+                    activa = activa,
+                    reproduciendo = estado is EstadoReproduccion.Reproduciendo,
+                    emisorasRapidas = emisoras.take(4),
+                    colorAcento = acentoExt,
+                    onSelectEmisora = viewModel::sintonizar,
+                    onAnterior = { viewModel.saltarEmisora(false) },
+                    onPlayPause = viewModel::alternarPlayPause,
+                    onSiguiente = { viewModel.saltarEmisora(true) },
+                    onSalirModoCoche = viewModel::alternarModoCoche
+                )
+            } else {
             Column(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -262,6 +280,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                         )
                     }
                 }
+            }
             }
 
         }
@@ -375,4 +394,67 @@ private fun EstadoReproduccion.emisoraActiva(): Emisora? = when (this) {
     is EstadoReproduccion.Pausado -> emisora
     is EstadoReproduccion.Error -> emisora
     EstadoReproduccion.Detenido -> null
+}
+@Composable
+private fun PanelModoConduccion(
+    activa: Emisora?,
+    reproduciendo: Boolean,
+    emisorasRapidas: List<Emisora>,
+    colorAcento: Color,
+    onSelectEmisora: (Emisora) -> Unit,
+    onAnterior: () -> Unit,
+    onPlayPause: () -> Unit,
+    onSiguiente: () -> Unit,
+    onSalirModoCoche: () -> Unit
+) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(16.dp),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = colorAcento.copy(alpha = 0.16f),
+            border = BorderStroke(1.5.dp, colorAcento),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("MODO CONDUCCIÓN", style = MaterialTheme.typography.labelMedium, color = colorAcento, fontWeight = FontWeight.Black)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(activa?.nombre ?: "Selecciona emisora", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(activa?.frecuencia ?: "--.- MHz", style = MaterialTheme.typography.titleMedium, color = colorAcento, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            emisorasRapidas.forEach { em ->
+                Button(
+                    onClick = { onSelectEmisora(em) },
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (activa?.id == em.id) colorAcento else MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = if (activa?.id == em.id) Color.Black else MaterialTheme.colorScheme.onSurface
+                    )
+                ) {
+                    Text("${em.nombre}  •  ${em.frecuencia}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            FilledTonalButton(onClick = onAnterior, modifier = Modifier.weight(1f).height(64.dp), shape = RoundedCornerShape(16.dp)) {
+                Text("⏮", style = MaterialTheme.typography.headlineMedium)
+            }
+            Button(onClick = onPlayPause, modifier = Modifier.weight(1.4f).height(64.dp), shape = RoundedCornerShape(16.dp)) {
+                Text(if (reproduciendo) "⏸ PAUSA" else "▶ PLAY", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
+            }
+            FilledTonalButton(onClick = onSiguiente, modifier = Modifier.weight(1f).height(64.dp), shape = RoundedCornerShape(16.dp)) {
+                Text("⏭", style = MaterialTheme.typography.headlineMedium)
+            }
+        }
+
+        OutlinedButton(onClick = onSalirModoCoche, modifier = Modifier.fillMaxWidth().height(48.dp)) {
+            Text("Salir de Modo Conducción", fontWeight = FontWeight.Bold)
+        }
+    }
 }

@@ -191,3 +191,10 @@
 * **Soporte Universal de Salidas:** Detección automática de auriculares inalámbricos (*Mi True Wireless / Bluetooth A2DP / BLE Audio*), USB-C, cable y Wi-Fi (TYPE_REMOTE_SUBMIX) con forzado de AudioManager.MODE_NORMAL.
 * **Acceso Directo 🎧 en Cabecera:** Al tocar 🎧 se abre el selector nativo de dispositivos multimedia/Bluetooth del sistema para cambiar de auricular al instante.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.4.apk (ersionCode = 64).
+---
+
+## Suite Premium: Despertador Musical, Modo Conducción y Persistencia Visual (8.5 · 01/01/2027)
+* **Despertador Musical (⏰):** Programación horaria desde Ajustes para encender automáticamente la radio a la hora elegida.
+* **Modo Conducción (🚗):** Interfaz de salpicadero con botones gigantes de alto contraste para acceso directo a emisoras y salto secuencial (⏮ / ⏯ / ⏭).
+* **Persistencia de *Look & Feel* y Salida Universal:** Almacenamiento en disco del tema visual seleccionado (🎨) y soporte universal de auriculares inalámbricos/USB/Wi-Fi (🎧).
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.5.apk (ersionCode = 65).
