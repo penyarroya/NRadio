@@ -149,3 +149,7 @@ En compilaciones `Release` con `isMinifyEnabled = true`, la deserialización gen
 ### 7.3. Despertador Musical (`⏰`) y Modo Conducción (`🚗`) (`v8.5`)
 * **Despertador con Radio:** Corrutina supervisada en `RadioPlayerViewModel` vinculada al reloj del sistema (`Calendar`) que sintoniza automáticamente la emisora activa a la hora programada.
 * **Modo Conducción (`PanelModoConduccion`):** Vista alternativa de alto contraste con botones táctiles extragrandes (`56.dp`–`64.dp`) para cambio rápido de emisora y transporte (`⏮ / ⏯ / ⏭`) en vehículo.
+### 7.4. Menú Central `NRadio ▾`, Selector Horario Libre y Modo Salpicadero Completo (`v8.6` – `v9.0`)
+* **Cabecera Despejada con Menú Unificado (`NRadio ▾`):** El distintivo principal actúa como disparador de `DropdownMenu` centralizando el acceso al **Modo Salpicadero**, la programación del **Despertador Musical** y la selección de **Look & Feel**, optimizando el espacio horizontal en pantallas móviles.
+* **Despertador con Reloj Nativo (`TimePickerDialog`) y Píldora Contextual (`⏰ HH:mm`):** Selección libre de hora y minuto exacta; mientras la alarma está armada, la cabecera muestra una píldora luminosa interactiva que permite modificar la hora o cancelar la alarma en un toque.
+* **Modo Salpicadero Desplazable (`PanelModoConduccion`):** Renderiza el catálogo filtrado completo mediante `LazyColumn` con botones táctiles de `68.dp` y controles de transporte de alto contraste (`⏮ / ⏯ / ⏭`).

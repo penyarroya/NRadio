@@ -28,6 +28,11 @@
 
 ---
 
+
+### 4. Suite Premium, Ergonomía y Personalización (`v9.0`)
+* **Menú Central `NRadio ▾` y Salpicadero (`🚗`):** Acceso directo desde el logotipo a **Modo Salpicadero** (lista completa en tarjetas extragrandes `68.dp` de alto contraste), **Despertador Musical (`⏰`)** con selector libre `TimePickerDialog` y **4 Estilos Visuales (*Look & Feel*)** (*Estudio Hi-Fi Ámbar, Medianoche Cian, Consola Esmeralda, Aluminio Día*) persistentes en disco.
+* **Chasis Perimetral y Bloqueo Focalizado (`🔒` / `🔓`):** Borde luminoso degradado alrededor de toda la pantalla y candado rojo que protege las tarjetas de emisoras frente a toques accidentales manteniendo libre el *scroll*.
+* **Telemetría Visual y Salida Universal (`🎧`):** Vúmetro estéreo LED (`L/R`) de 10 segmentos en `Canvas`, metadatos ICY en vivo y detección universal de auriculares (Bluetooth A2DP, BLE Audio, USB-C, cable y Wi-Fi) con selector rápido de salida multimedia.
 ## Arquitectura del Proyecto (Modulith)
 
 | Módulo | Responsabilidad | Tecnologías Clave |

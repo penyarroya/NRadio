@@ -219,3 +219,9 @@
 ## Control Rápido desde Píldora de Despertador (9.0 · 01/01/2027)
 * **Menú Contextual en Píldora ⏰ HH:mm:** Al pulsar el indicador de alarma en la barra superior permite cambiar la hora o cancelar el despertador directamente.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v9.0.apk (ersionCode = 70).
+---
+
+## Cierre Consolidado de Arquitectura y Experiencia de Usuario (9.0 · 01/01/2027)
+* **Menú Desplegable Unificado NRadio ▾:** Centralización de *Modo Salpicadero*, *Despertador (TimePickerDialog)* y *Look & Feel* liberando espacio en la barra superior.
+* **Interacción Directa en Píldora de Alarma (⏰ HH:mm):** Menú contextual inmediato para cambiar la hora o cancelar el despertador desde la cabecera.
+* **Documentación Sincronizada:** README.md, BITACORA.md e INFORMETECNICO.md alineados con NRadio-v9.0.apk (ersionCode = 70).
