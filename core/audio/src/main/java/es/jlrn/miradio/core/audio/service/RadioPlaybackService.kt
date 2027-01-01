@@ -89,6 +89,17 @@ class RadioPlaybackService : MediaLibraryService() {
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "ACTION_DESPERTADOR_PLAY") {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                val nm = getSystemService(android.app.NotificationManager::class.java)
+                val ch = android.app.NotificationChannel("nradio_alarm", "Despertador NRadio", android.app.NotificationManager.IMPORTANCE_HIGH)
+                nm.createNotificationChannel(ch)
+                val notif = android.app.Notification.Builder(this, "nradio_alarm")
+                    .setContentTitle("NRadio Despertador")
+                    .setContentText("Encendiendo radio programada...")
+                    .setSmallIcon(android.R.drawable.ic_media_play)
+                    .build()
+                runCatching { startForeground(9101, notif) }
+            }
             serviceScope.launch {
                 val em = favoritosRepository.observarTodasFavoritas().first().firstOrNull()
                     ?: emisorasRepository.obtenerEmisoras().first().firstOrNull()

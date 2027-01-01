@@ -235,3 +235,8 @@
 ## Despertador Inmediato Sin Pantallas Externas (9.4 · 01/01/2027)
 * **Programación Directa Universal:** Al aceptar la hora en el reloj se programa la alarma silenciosamente mediante setAlarmClock / setAndAllowWhileIdle sin abrir pantallas de ajustes del sistema.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v9.4.apk (ersionCode = 74).
+---
+
+## Despertador Híbrido de Precisión Universal (9.5 · 01/01/2027)
+* **Doble Motor de Disparo (Inmediato + Segundo Plano):** Temporizador activo de alta precisión (1s) combinado con respaldo AlarmManager + startForeground inmediato para sonar al segundo exacto en cualquier dispositivo Android.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v9.5.apk (ersionCode = 75).

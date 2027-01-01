@@ -353,19 +353,30 @@ class RadioPlayerViewModel @Inject constructor(
             if (timeInMillis <= System.currentTimeMillis()) add(java.util.Calendar.DAY_OF_YEAR, 1)
         }
 
+        val targetMillis = cal.timeInMillis
         val horaStr = String.format(java.util.Locale.US, "%02d:%02d", hora, minuto)
         _alarmaTexto.value = horaStr
         prefsUi.edit().putString("alarma_hora", horaStr).apply()
 
         try {
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
-                am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi)
+                am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, targetMillis, pi)
             } else {
-                val info = android.app.AlarmManager.AlarmClockInfo(cal.timeInMillis, pi)
+                val info = android.app.AlarmManager.AlarmClockInfo(targetMillis, pi)
                 am.setAlarmClock(info, pi)
             }
         } catch (_: Exception) {
-            am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi)
+            am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, targetMillis, pi)
+        }
+
+        jobAlarma = viewModelScope.launch {
+            while (true) {
+                if (System.currentTimeMillis() >= targetMillis) {
+                    dispararAlarmaAhora()
+                    break
+                }
+                delay(1000L)
+            }
         }
     }
     fun saltarEmisora(adelante: Boolean) {
