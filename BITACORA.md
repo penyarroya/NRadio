@@ -240,3 +240,8 @@
 ## Despertador Híbrido de Precisión Universal (9.5 · 01/01/2027)
 * **Doble Motor de Disparo (Inmediato + Segundo Plano):** Temporizador activo de alta precisión (1s) combinado con respaldo AlarmManager + startForeground inmediato para sonar al segundo exacto en cualquier dispositivo Android.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v9.5.apk (ersionCode = 75).
+---
+
+## Limpieza Automática del Despertador Tras Sonar (9.6 · 01/01/2027)
+* **Auto-Desactivación Inmediata:** Al cumplirse la hora programada, tanto RadioPlaybackService como RadioPlayerViewModel eliminan automáticamente la alarma de SharedPreferences y de la barra superior.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v9.6.apk (ersionCode = 76).

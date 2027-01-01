@@ -89,6 +89,7 @@ class RadioPlaybackService : MediaLibraryService() {
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == "ACTION_DESPERTADOR_PLAY") {
+            getSharedPreferences("nradio_ui_prefs", android.content.Context.MODE_PRIVATE).edit().remove("alarma_hora").apply()
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                 val nm = getSystemService(android.app.NotificationManager::class.java)
                 val ch = android.app.NotificationChannel("nradio_alarm", "Despertador NRadio", android.app.NotificationManager.IMPORTANCE_HIGH)

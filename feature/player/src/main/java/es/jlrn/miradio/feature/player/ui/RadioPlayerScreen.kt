@@ -79,6 +79,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
         if (act?.intent?.getBooleanExtra("DISPARAR_DESPERTADOR", false) == true) {
             act.intent?.removeExtra("DISPARAR_DESPERTADOR")
             viewModel.dispararAlarmaAhora()
+            viewModel.programarDespertador(null, null)
         }
     }
     LaunchedEffect(activa?.id, emisoras.size) {
