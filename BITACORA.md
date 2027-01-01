@@ -185,3 +185,9 @@
 * **Paleta 🎨 en Cabecera:** Cambio instantáneo entre los 4 estilos visuales (*Estudio Hi-Fi Ámbar, Medianoche Cian, Consola Esmeralda, Aluminio Día*) afectando a toda la aplicación y al marco exterior.
 * **Audio a Velocidad 1.00x Estricta:** Desactivación de la aceleración automática de latencia en DefaultLivePlaybackSpeedControl para evitar audio acelerado en emuladores.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.2.apk (ersionCode = 62).
+---
+
+## Selector Universal de Salida de Audio y Auriculares (8.4 · 01/01/2027)
+* **Soporte Universal de Salidas:** Detección automática de auriculares inalámbricos (*Mi True Wireless / Bluetooth A2DP / BLE Audio*), USB-C, cable y Wi-Fi (TYPE_REMOTE_SUBMIX) con forzado de AudioManager.MODE_NORMAL.
+* **Acceso Directo 🎧 en Cabecera:** Al tocar 🎧 se abre el selector nativo de dispositivos multimedia/Bluetooth del sistema para cambiar de auricular al instante.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.4.apk (ersionCode = 64).

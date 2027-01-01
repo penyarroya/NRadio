@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import es.jlrn.miradio.core.domain.model.Emisora
@@ -48,6 +49,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val metadatosDirecto by viewModel.metadatosDirecto.collectAsState()
     val temaVisual by viewModel.temaVisual.collectAsState()
 
+    val contexto = LocalContext.current
     var mostrarAjustes by remember { mutableStateOf(false) }
     var mostrarBuscador by remember { mutableStateOf(false) }
     var menuGenero by remember { mutableStateOf(false) }
@@ -100,10 +102,31 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 title = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text("NRadio", fontWeight = FontWeight.Black)
-                        if (auriculares) {
-                            Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
-                                Text("🎧", style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (auriculares) Color(0xFF00C853).copy(alpha = 0.22f) else MaterialTheme.colorScheme.surfaceVariant,
+                            border = if (auriculares) BorderStroke(1.dp, Color(0xFF00C853)) else null,
+                            modifier = Modifier.clickable {
+                                val intentPanel = android.content.Intent("com.android.settings.panel.action.MEDIA_OUTPUT")
+                                    .putExtra("com.android.settings.panel.extra.PACKAGE_NAME", contexto.packageName)
+                                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                try {
+                                    contexto.startActivity(intentPanel)
+                                } catch (_: Exception) {
+                                    contexto.startActivity(
+                                        android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)
+                                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                                    )
+                                }
                             }
+                        ) {
+                            Text(
+                                text = if (auriculares) "🎧 ON" else "🎧",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = if (auriculares) Color(0xFF00E676) else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                            )
                         }
                     }
                 },
