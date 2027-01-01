@@ -208,3 +208,9 @@
 ## Selector Horario Libre para Despertador (8.8 · 01/01/2027)
 * **Reloj Selector Nativo (TimePickerDialog):** Sustitución de horas predefinidas por selección libre de hora y minuto exacta desde el menú NRadio ▾ y desde Ajustes, con opción rápida de apagado.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.8.apk (ersionCode = 68).
+---
+
+## Indicador Visual de Despertador y Modo Salpicadero Completo (8.9 · 01/01/2027)
+* **Aviso Permanente en Cabecera (⏰ HH:mm):** Indicador luminoso interactivo en la barra principal mientras el despertador está programado.
+* **Modo Salpicadero Completo:** Lista desplazable (LazyColumn) con todas las emisoras disponibles en botones extragrandes (68.dp) y tipografía de alto contraste.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.9.apk (ersionCode = 69).

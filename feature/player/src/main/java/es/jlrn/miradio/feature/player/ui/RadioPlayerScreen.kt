@@ -189,6 +189,24 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                             )
                         }
+                        if (alarmaTexto != null) {
+                            Surface(
+                                shape = RoundedCornerShape(8.dp),
+                                color = acentoExt.copy(alpha = 0.22f),
+                                border = BorderStroke(1.dp, acentoExt),
+                                modifier = Modifier.clickable { abrirSelectorHora() }
+                            ) {
+                                Text(
+                                    text = "⏰ $alarmaTexto",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Black,
+                                    color = acentoExt,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
+                                )
+                            }
+                        }
                     }
                 },
                 actions = {
@@ -249,7 +267,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                 PanelModoConduccion(
                     activa = activa,
                     reproduciendo = estado is EstadoReproduccion.Reproduciendo,
-                    emisorasRapidas = emisoras.take(4),
+                    emisorasLista = emisoras,
                     colorAcento = acentoExt,
                     onSelectEmisora = viewModel::sintonizar,
                     onAnterior = { viewModel.saltarEmisora(false) },
@@ -444,7 +462,7 @@ private fun EstadoReproduccion.emisoraActiva(): Emisora? = when (this) {
 private fun PanelModoConduccion(
     activa: Emisora?,
     reproduciendo: Boolean,
-    emisorasRapidas: List<Emisora>,
+    emisorasLista: List<Emisora>,
     colorAcento: Color,
     onSelectEmisora: (Emisora) -> Unit,
     onAnterior: () -> Unit,
@@ -453,8 +471,8 @@ private fun PanelModoConduccion(
     onSalirModoCoche: () -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
-        verticalArrangement = Arrangement.SpaceBetween
+        modifier = Modifier.fillMaxSize().padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Surface(
             shape = RoundedCornerShape(18.dp),
@@ -462,44 +480,55 @@ private fun PanelModoConduccion(
             border = BorderStroke(1.5.dp, colorAcento),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("MODO CONDUCCIÓN", style = MaterialTheme.typography.labelMedium, color = colorAcento, fontWeight = FontWeight.Black)
-                Spacer(modifier = Modifier.height(6.dp))
-                Text(activa?.nombre ?: "Selecciona emisora", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Column(modifier = Modifier.padding(14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("MODO SALPICADERO (${emisorasLista.size} emisoras)", style = MaterialTheme.typography.labelMedium, color = colorAcento, fontWeight = FontWeight.Black)
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(activa?.nombre ?: "Toca una emisora", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(activa?.frecuencia ?: "--.- MHz", style = MaterialTheme.typography.titleMedium, color = colorAcento, fontWeight = FontWeight.Bold)
             }
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            emisorasRapidas.forEach { em ->
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().weight(1f),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            items(emisorasLista, key = { it.id }) { em ->
+                val esActiva = activa?.id == em.id
                 Button(
                     onClick = { onSelectEmisora(em) },
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().height(68.dp),
+                    shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (activa?.id == em.id) colorAcento else MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = if (activa?.id == em.id) Color.Black else MaterialTheme.colorScheme.onSurface
+                        containerColor = if (esActiva) colorAcento else MaterialTheme.colorScheme.surfaceVariant,
+                        contentColor = if (esActiva) Color.Black else MaterialTheme.colorScheme.onSurface
                     )
                 ) {
-                    Text("${em.nombre}  •  ${em.frecuencia}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(em.nombre, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp))
+                        Text(em.frecuencia, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
         }
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            FilledTonalButton(onClick = onAnterior, modifier = Modifier.weight(1f).height(64.dp), shape = RoundedCornerShape(16.dp)) {
+            FilledTonalButton(onClick = onAnterior, modifier = Modifier.weight(1f).height(62.dp), shape = RoundedCornerShape(16.dp)) {
                 Text("⏮", style = MaterialTheme.typography.headlineMedium)
             }
-            Button(onClick = onPlayPause, modifier = Modifier.weight(1.4f).height(64.dp), shape = RoundedCornerShape(16.dp)) {
+            Button(onClick = onPlayPause, modifier = Modifier.weight(1.4f).height(62.dp), shape = RoundedCornerShape(16.dp)) {
                 Text(if (reproduciendo) "⏸ PAUSA" else "▶ PLAY", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Black)
             }
-            FilledTonalButton(onClick = onSiguiente, modifier = Modifier.weight(1f).height(64.dp), shape = RoundedCornerShape(16.dp)) {
+            FilledTonalButton(onClick = onSiguiente, modifier = Modifier.weight(1f).height(62.dp), shape = RoundedCornerShape(16.dp)) {
                 Text("⏭", style = MaterialTheme.typography.headlineMedium)
             }
         }
 
         OutlinedButton(onClick = onSalirModoCoche, modifier = Modifier.fillMaxWidth().height(48.dp)) {
-            Text("Salir de Modo Conducción", fontWeight = FontWeight.Bold)
+            Text("Salir de Modo Salpicadero", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         }
     }
 }
