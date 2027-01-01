@@ -357,8 +357,21 @@ class RadioPlayerViewModel @Inject constructor(
         _alarmaTexto.value = horaStr
         prefsUi.edit().putString("alarma_hora", horaStr).apply()
 
-        val info = android.app.AlarmManager.AlarmClockInfo(cal.timeInMillis, pi)
-        am.setAlarmClock(info, pi)
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S && !am.canScheduleExactAlarms()) {
+                am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi)
+                val intentPerm = android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                    data = android.net.Uri.parse("package:${context.packageName}")
+                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                runCatching { context.startActivity(intentPerm) }
+            } else {
+                val info = android.app.AlarmManager.AlarmClockInfo(cal.timeInMillis, pi)
+                am.setAlarmClock(info, pi)
+            }
+        } catch (_: SecurityException) {
+            am.setAndAllowWhileIdle(android.app.AlarmManager.RTC_WAKEUP, cal.timeInMillis, pi)
+        }
     }
     fun saltarEmisora(adelante: Boolean) {
         val lista = emisorasFiltradas.value.ifEmpty { _todasEmisoras.value }
