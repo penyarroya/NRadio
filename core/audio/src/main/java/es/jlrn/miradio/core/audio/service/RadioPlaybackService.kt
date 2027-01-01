@@ -87,6 +87,22 @@ class RadioPlaybackService : MediaLibraryService() {
         equalizerManager.vincularSesion(player.audioSessionId)
         mediaLibrarySession = MediaLibrarySession.Builder(this, player, BibliotecaCallback()).build()
     }
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == "ACTION_DESPERTADOR_PLAY") {
+            serviceScope.launch {
+                val em = favoritosRepository.observarTodasFavoritas().first().firstOrNull()
+                    ?: emisorasRepository.obtenerEmisoras().first().firstOrNull()
+                if (em != null) {
+                    val item = MediaItem.Builder().setMediaId(em.id).setUri(em.streamUrl).build()
+                    player.setMediaItem(item)
+                    player.prepare()
+                    player.play()
+                }
+            }
+        }
+        return super.onStartCommand(intent, flags, startId)
+    }
+
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? = mediaLibrarySession
 
     override fun onTaskRemoved(rootIntent: Intent?) {

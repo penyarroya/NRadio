@@ -1,4 +1,4 @@
-# NRadio (v9.2) — Receptor Profesional AM/FM y Digital para Android
+# NRadio (v9.3) — Receptor Profesional AM/FM y Digital para Android
 
 **NRadio** es un sintonizador de radio en directo **AM (Onda Media)**, **FM** y **Streaming Digital** desarrollado íntegramente en **Kotlin** y **Jetpack Compose** bajo una arquitectura **Modulith** desacoplada, preparado tanto para dispositivos móviles Android como para **Android Auto**.
 
@@ -29,7 +29,7 @@
 ---
 
 
-### 4. Suite Premium, Ergonomía y Personalización (`v9.2`)
+### 4. Suite Premium, Ergonomía y Personalización (`v9.3`)
 * **Menú Central `NRadio ▾` y Salpicadero (`🚗`):** Acceso directo desde el logotipo a **Modo Salpicadero** (lista completa en tarjetas extragrandes `68.dp` de alto contraste), **Despertador Musical (`⏰`)** con selector libre `TimePickerDialog` y **4 Estilos Visuales (*Look & Feel*)** (*Estudio Hi-Fi Ámbar, Medianoche Cian, Consola Esmeralda, Aluminio Día*) persistentes en disco.
 * **Chasis Perimetral y Bloqueo Focalizado (`🔒` / `🔓`):** Borde luminoso degradado alrededor de toda la pantalla y candado rojo que protege las tarjetas de emisoras frente a toques accidentales manteniendo libre el *scroll*.
 * **Telemetría Visual y Salida Universal (`🎧`):** Vúmetro estéreo LED (`L/R`) de 10 segmentos en `Canvas`, metadatos ICY en vivo y detección universal de auriculares (Bluetooth A2DP, BLE Audio, USB-C, cable y Wi-Fi) con selector rápido de salida multimedia.
@@ -56,5 +56,5 @@ El proyecto incluye el script **`deploy.ps1`** para automatizar la verificación
 
 1. Compila las variantes `Debug` (instalándola en el emulador/dispositivo conectado) y `Release` firmada con clave RSA-2048.
 2. Verifica que `BUILD SUCCESSFUL` se cumpla antes de realizar ninguna operación Git.
-3. Genera el artefacto listo para producción en `app/build/outputs/apk/release/NRadio-v9.2.apk`.
+3. Genera el artefacto listo para producción en `app/build/outputs/apk/release/NRadio-v9.3.apk`.
 4. Ejecuta `git add`, `git commit` y `git push origin main`.
