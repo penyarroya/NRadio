@@ -74,6 +74,13 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
     val activa = estado.emisoraActiva()
     val listState = rememberLazyListState()
 
+    LaunchedEffect(Unit) {
+        val act = (contexto as? android.app.Activity)
+        if (act?.intent?.getBooleanExtra("DISPARAR_DESPERTADOR", false) == true) {
+            act.intent?.removeExtra("DISPARAR_DESPERTADOR")
+            viewModel.dispararAlarmaAhora()
+        }
+    }
     LaunchedEffect(activa?.id, emisoras.size) {
         if (activa != null) {
             val idx = emisoras.indexOfFirst { it.id == activa.id }

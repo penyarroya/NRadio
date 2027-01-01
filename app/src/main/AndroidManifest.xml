@@ -34,5 +34,6 @@
             android:process=":crash" />
 
             <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/automotive_app_desc" />
+            <receiver android:name=".alarm.DespertadorReceiver" android:exported="false" />
     </application>
 </manifest>

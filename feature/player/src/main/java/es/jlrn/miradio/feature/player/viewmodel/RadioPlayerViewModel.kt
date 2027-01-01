@@ -69,7 +69,7 @@ class RadioPlayerViewModel @Inject constructor(
     private val _temaVisual = MutableStateFlow(runCatching { TemaVisual.valueOf(prefsUi.getString("tema", "ESTUDIO_AMBAR") ?: "ESTUDIO_AMBAR") }.getOrDefault(TemaVisual.ESTUDIO_AMBAR))
     private val _modoCoche = MutableStateFlow(false)
     val modoCoche: StateFlow<Boolean> = _modoCoche.asStateFlow()
-    private val _alarmaTexto = MutableStateFlow<String?>(null)
+    private val _alarmaTexto = MutableStateFlow<String?>(prefsUi.getString("alarma_hora", null))
     val alarmaTexto: StateFlow<String?> = _alarmaTexto.asStateFlow()
     private var jobAlarma: kotlinx.coroutines.Job? = null
     val temaVisual: StateFlow<TemaVisual> = _temaVisual.asStateFlow()
@@ -323,22 +323,42 @@ class RadioPlayerViewModel @Inject constructor(
     fun alternarBloqueoDial() { _dialBloqueado.value = !_dialBloqueado.value }
     fun cambiarTemaVisual(tema: TemaVisual) { _temaVisual.value = tema; prefsUi.edit().putString("tema", tema.name).apply() }
     fun alternarModoCoche() { _modoCoche.value = !_modoCoche.value }
+    fun dispararAlarmaAhora() {
+        val objetivo = ultimaEmisora ?: _todasEmisoras.value.firstOrNull()
+        if (objetivo != null) sintonizar(objetivo)
+        programarDespertador(null, null)
+    }
+
     fun programarDespertador(hora: Int?, minuto: Int?) {
         jobAlarma?.cancel()
-        if (hora == null || minuto == null) { _alarmaTexto.value = null; return }
-        _alarmaTexto.value = String.format(java.util.Locale.US, "%02d:%02d", hora, minuto)
-        jobAlarma = viewModelScope.launch {
-            while (true) {
-                val cal = java.util.Calendar.getInstance()
-                if (cal.get(java.util.Calendar.HOUR_OF_DAY) == hora && cal.get(java.util.Calendar.MINUTE) == minuto) {
-                    val objetivo = ultimaEmisora ?: _todasEmisoras.value.firstOrNull()
-                    if (objetivo != null) sintonizar(objetivo)
-                    _alarmaTexto.value = null
-                    break
-                }
-                delay(15_000L)
-            }
+        val am = context.getSystemService(android.content.Context.ALARM_SERVICE) as android.app.AlarmManager
+        val intentAlarma = android.content.Intent().setClassName(context.packageName, "es.jlrn.miradio.alarm.DespertadorReceiver")
+        val pi = android.app.PendingIntent.getBroadcast(
+            context, 9100, intentAlarma,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+        am.cancel(pi)
+
+        if (hora == null || minuto == null) {
+            _alarmaTexto.value = null
+            prefsUi.edit().remove("alarma_hora").apply()
+            return
         }
+
+        val cal = java.util.Calendar.getInstance().apply {
+            set(java.util.Calendar.HOUR_OF_DAY, hora)
+            set(java.util.Calendar.MINUTE, minuto)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+            if (timeInMillis <= System.currentTimeMillis()) add(java.util.Calendar.DAY_OF_YEAR, 1)
+        }
+
+        val horaStr = String.format(java.util.Locale.US, "%02d:%02d", hora, minuto)
+        _alarmaTexto.value = horaStr
+        prefsUi.edit().putString("alarma_hora", horaStr).apply()
+
+        val info = android.app.AlarmManager.AlarmClockInfo(cal.timeInMillis, pi)
+        am.setAlarmClock(info, pi)
     }
     fun saltarEmisora(adelante: Boolean) {
         val lista = emisorasFiltradas.value.ifEmpty { _todasEmisoras.value }

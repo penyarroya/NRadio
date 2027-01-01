@@ -1,4 +1,4 @@
-﻿package es.jlrn.miradio
+package es.jlrn.miradio
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -25,6 +25,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O_MR1) { setShowWhenLocked(true); setTurnScreenOn(true) }
         solicitarPermisoNotificaciones()
         setContent {
             MaterialTheme(colorScheme = darkColorScheme()) {
