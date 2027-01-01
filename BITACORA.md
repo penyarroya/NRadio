@@ -173,3 +173,9 @@
 * **Bloqueo Total Anti-Toques (🔒 BLOQUEADO / 🔓):** Escudo visual completo sobre dial, listas y reproductor con indicador rojo inequívoco en cabecera.
 * **Inicio en ⏻ OFF:** Estado inicial sincronizado con el silencio real hasta pulsar encendido o sintonizar.
 * **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.0.apk (ersionCode = 60).
+---
+
+## Chasis Exterior Perimetral y Bloqueo Focalizado en Lista (8.1 · 01/01/2027)
+* **Marco Exterior Unificado:** Borde sutil degradado alrededor de toda la pantalla acorde al *Look & Feel* elegido, integrando cabecera, dial y lista de emisoras.
+* **Bloqueo Inteligente de Lista (🔒 rojo / 🔓):** Permite hacer *scroll* por el catálogo mientras protege las tarjetas frente a toques accidentales sin oscurecer ni bloquear el resto de controles.
+* **Artefacto Release:** pp/build/outputs/apk/release/NRadio-v8.1.apk (ersionCode = 61).

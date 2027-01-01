@@ -1,5 +1,6 @@
 package es.jlrn.miradio.feature.player.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,9 +12,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import es.jlrn.miradio.core.domain.model.Emisora
@@ -80,6 +83,14 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
             )
         }
     }
+    val bordeExt = Color(temaVisual.bordeDialHex)
+    val acentoExt = Color(temaVisual.acentoDialHex)
+    Surface(
+        modifier = Modifier.fillMaxSize().systemBarsPadding().padding(4.dp),
+        shape = RoundedCornerShape(22.dp),
+        border = BorderStroke(1.5.dp, Brush.verticalGradient(listOf(acentoExt.copy(alpha = 0.7f), bordeExt, acentoExt.copy(alpha = 0.7f)))),
+        color = MaterialTheme.colorScheme.background
+    ) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -94,36 +105,36 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                     }
                 },
                 actions = {
-                    if (dialBloqueado) {
-                        FilledTonalButton(
-                            onClick = viewModel::alternarBloqueoDial,
-                            colors = ButtonDefaults.filledTonalButtonColors(containerColor = Color(0xFFD32F2F), contentColor = Color.White),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                            modifier = Modifier.height(32.dp)
+                    IconButton(onClick = viewModel::alternarBloqueoDial) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = if (dialBloqueado) Color(0xFFFF1744).copy(alpha = 0.2f) else Color.Transparent,
+                            border = if (dialBloqueado) BorderStroke(1.dp, Color(0xFFFF1744)) else null
                         ) {
-                            Text("🔒 BLOQUEADO", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black)
+                            Text(
+                                text = if (dialBloqueado) "🔒" else "🔓",
+                                color = if (dialBloqueado) Color(0xFFFF1744) else MaterialTheme.colorScheme.onSurface,
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                            )
                         }
-                    } else {
-                        IconButton(onClick = viewModel::alternarBloqueoDial) {
-                            Text("🔓", style = MaterialTheme.typography.titleMedium)
-                        }
-                        IconButton(onClick = { mostrarBuscador = !mostrarBuscador }) {
-                            Text("🔍", style = MaterialTheme.typography.titleMedium)
-                        }
-                        IconButton(onClick = { mostrarAjustes = true }) {
-                            Text("⚙", style = MaterialTheme.typography.titleLarge)
-                        }
-                        FilledTonalButton(
-                            onClick = viewModel::alternarEncendido,
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = if (radioEncendida) Color(0xFF00C853) else Color(0xFFD32F2F),
-                                contentColor = Color.White
-                            ),
-                            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-                            modifier = Modifier.height(32.dp)
-                        ) {
-                            Text(if (radioEncendida) "⏻ ON" else "⏻ OFF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
-                        }
+                    }
+                    IconButton(onClick = { mostrarBuscador = !mostrarBuscador }) {
+                        Text("🔍", style = MaterialTheme.typography.titleMedium)
+                    }
+                    IconButton(onClick = { mostrarAjustes = true }) {
+                        Text("⚙", style = MaterialTheme.typography.titleLarge)
+                    }
+                    FilledTonalButton(
+                        onClick = viewModel::alternarEncendido,
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = if (radioEncendida) Color(0xFF00C853) else Color(0xFFD32F2F),
+                            contentColor = Color.White
+                        ),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
+                        modifier = Modifier.height(32.dp)
+                    ) {
+                        Text(if (radioEncendida) "⏻ ON" else "⏻ OFF", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                 }
@@ -199,7 +210,7 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
 
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxWidth().weight(1f),
+                    modifier = Modifier.fillMaxWidth().weight(1f).alpha(if (dialBloqueado) 0.65f else 1f),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     contentPadding = PaddingValues(bottom = 16.dp)
                 ) {
@@ -207,36 +218,15 @@ fun RadioPlayerScreen(viewModel: RadioPlayerViewModel = hiltViewModel()) {
                         TarjetaEmisora(
                             emisora = emisora,
                             activa = activa?.id == emisora.id,
-                            onClick = { viewModel.sintonizar(emisora) },
-                            onToggleFav = { if (emisora.id.startsWith("rec_")) viewModel.eliminarGrabacion(emisora) else viewModel.alternarFavorito(emisora) }
+                            onClick = { if (!dialBloqueado) viewModel.sintonizar(emisora) },
+                            onToggleFav = { if (!dialBloqueado) { if (emisora.id.startsWith("rec_")) viewModel.eliminarGrabacion(emisora) else viewModel.alternarFavorito(emisora) } }
                         )
                     }
                 }
             }
 
-            if (dialBloqueado) {
-                Surface(
-                    modifier = Modifier.fillMaxSize().clickable(enabled = false) {},
-                    color = Color.Black.copy(alpha = 0.52f)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Surface(
-                            shape = RoundedCornerShape(16.dp),
-                            color = Color(0xFFD32F2F),
-                            shadowElevation = 8.dp
-                        ) {
-                            Text(
-                                text = "🔒 Pantalla bloqueada · Pulsa arriba para desbloquear",
-                                color = Color.White,
-                                fontWeight = FontWeight.Bold,
-                                style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                            )
-                        }
-                    }
-                }
-            }
         }
+    }
     }
 }
 @Composable
